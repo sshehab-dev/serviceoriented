@@ -5,13 +5,17 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const origins = (process.env.CORS_ORIGINS || 'http://localhost:3100,http://127.0.0.1:3100')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+  const rawCors = process.env.CORS_ORIGINS || 'http://localhost:3100,http://127.0.0.1:3100';
+  const corsOrigin =
+    rawCors.trim() === '*'
+      ? true
+      : rawCors
+          .split(',')
+          .map((o) => o.trim())
+          .filter(Boolean);
 
   app.enableCors({
-    origin: origins.length ? origins : true,
+    origin: corsOrigin,
     credentials: true,
   });
 
