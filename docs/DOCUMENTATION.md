@@ -268,20 +268,20 @@ Every required NestJS building block is implemented in **both** student microser
 ## 9. Deployment Guide & Environment Variables
 
 ### Platform Architecture
-Because **Vercel Serverless Functions** do not support long-lived stateful WebSocket connections (`Socket.IO`), the recommended online deployment topology is:
+Because **Vercel Serverless Functions** do not support long-lived stateful WebSocket connections (`Socket.IO`), the online deployment topology is:
 - **Next.js Frontend (`apps/frontend`)** → **Vercel**
-- **NestJS Microservices & API Gateway** (`api-gateway`, `auth-service`, `orders-service`, `notifications-service`, `inventory-service`) → **Render** (using the included `render.yaml` Blueprint) or **Railway** (both support persistent Node.js servers & WebSockets on free tiers). HTTP-only services also include `vercel.json` if deployed individually on Vercel.
+- **NestJS Microservices & API Gateway** (`api-gateway`, `auth-service`, `orders-service`, `notifications-service`, `inventory-service`) → **Railway** (supports persistent Node.js servers & WebSockets natively)
 - **Databases** → **MongoDB Atlas** (4 separate databases: `novacart_auth`, `novacart_orders`, `novacart_notifications`, `novacart_inventory`).
 
-### Online Service URLs (Fill after deploying)
+### Online Service URLs
 | Component | Platform | Online URL |
 | :--- | :--- | :--- |
-| Frontend (Next.js) | Vercel | `https://<your-frontend>.vercel.app` |
-| API Gateway | Render / Vercel | `https://<your-api-gateway>.onrender.com` |
-| Auth Service | Render / Vercel | `https://<your-auth-service>.onrender.com` |
-| Orders Service | Render / Vercel | `https://<your-orders-service>.onrender.com` |
-| Notifications Service (HTTP + WebSockets) | Render | `https://<your-notifications-service>.onrender.com` |
-| Inventory Service (Teammate) | Render / Vercel | `https://<teammate-inventory-service>.onrender.com` |
+| Frontend (Next.js) | Vercel | `https://serviceoriented.vercel.app` |
+| API Gateway | Railway | `https://novacart-api-gateway-production-5080148a.up.railway.app` |
+| Auth Service | Railway | `https://novacart-auth-service-production.up.railway.app` |
+| Orders Service | Railway | `https://novacart-orders-service-production.up.railway.app` |
+| Notifications Service (HTTP + WebSockets) | Railway | `https://novacart-notifications-service-production.up.railway.app` |
+| Inventory Service (Teammate Integration) | Railway | `https://novacart-inventory-service-production.up.railway.app` |
 
 ### Environment Variable Names (Names Only — No Secrets)
 

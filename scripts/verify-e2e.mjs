@@ -7,9 +7,9 @@ const require = createRequire(import.meta.url);
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { io } = require(path.join(rootDir, 'apps/frontend/node_modules/socket.io-client'));
 
-const GATEWAY = 'http://127.0.0.1:3000';
-const WS_URL = 'http://127.0.0.1:3003';
-const FRONTEND = 'http://127.0.0.1:3100';
+const GATEWAY = process.env.GATEWAY_URL || 'http://127.0.0.1:3000';
+const WS_URL = process.env.WS_URL || 'http://127.0.0.1:3003';
+const FRONTEND = process.env.FRONTEND_URL || 'http://127.0.0.1:3100';
 
 async function waitForHealth(url, timeoutMs = 45000) {
   const start = Date.now();
