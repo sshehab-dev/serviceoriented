@@ -1,0 +1,40 @@
+import { NestFactory } from '@nestjs/core';
+import 'reflect-metadata';
+import { AppModule } from './app.module';
+
+let cachedExpressApp: unknown = null;
+
+export async function createNestApp() {
+  const app = await NestFactory.create(AppModule);
+  const origins = (process.env.CORS_ORIGINS || 'http://localhost:3100,http://127.0.0.1:3100')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  app.enableCors({
+    origin: origins.length ? origins : true,
+    credentials: true,
+  });
+
+  return app;
+}
+
+async function bootstrap() {
+  const app = await createNestApp();
+  const port = Number(process.env.PORT || 3000);
+  await app.listen(port);
+  console.log(`[api-gateway] listening on http://localhost:${port}`);
+}
+
+if (require.main === module) {
+  bootstrap();
+}
+
+export default async function handler(req: unknown, res: unknown) {
+  if (!cachedExpressApp) {
+    const app = await createNestApp();
+    await app.init();
+    cachedExpressApp = app.getHttpAdapter().getInstance();
+  }
+  return (cachedExpressApp as (req: unknown, res: unknown) => unknown)(req, res);
+}

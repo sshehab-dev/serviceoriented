@@ -1,0 +1,12 @@
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+ARG NEXT_PUBLIC_API_GATEWAY_URL=http://localhost:3000/api
+ARG NEXT_PUBLIC_WS_URL=http://localhost:3003
+ENV NEXT_PUBLIC_API_GATEWAY_URL=$NEXT_PUBLIC_API_GATEWAY_URL
+ENV NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
+RUN npm run build
+EXPOSE 3100
+CMD ["npm", "run", "start"]

@@ -1,0 +1,16 @@
+{
+  "name": "novacart-cs425-soa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CS425 Service-Oriented Architecture E-Commerce & Live Order Tracking Platform (NovaCart)",
+  "scripts": {
+    "install:all": "node scripts/install-all.mjs",
+    "build:all": "node scripts/build-all.mjs",
+    "start:dev": "node scripts/start-all.mjs",
+    "start:memory": "node scripts/start-all.mjs --memory",
+    "verify:e2e": "node scripts/verify-e2e.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

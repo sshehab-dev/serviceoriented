@@ -1,0 +1,124 @@
+version: "3.9"
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: novacart-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+    container_name: novacart-auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      MONGODB_URI: mongodb://mongodb:27017/novacart_auth
+      JWT_SECRET: ${JWT_SECRET:-novacart_dev_jwt_secret_2026}
+      CORS_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  inventory-service:
+    build:
+      context: ./services/inventory-service
+    container_name: novacart-inventory-service
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+      MONGODB_URI: mongodb://mongodb:27017/novacart_inventory
+      JWT_SECRET: ${JWT_SECRET:-novacart_dev_jwt_secret_2026}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-novacart_internal_key_2026}
+      CORS_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  notifications-service:
+    build:
+      context: ./services/notifications-service
+    container_name: novacart-notifications-service
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      MONGODB_URI: mongodb://mongodb:27017/novacart_notifications
+      JWT_SECRET: ${JWT_SECRET:-novacart_dev_jwt_secret_2026}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-novacart_internal_key_2026}
+      CORS_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  orders-service:
+    build:
+      context: ./services/orders-service
+    container_name: novacart-orders-service
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      MONGODB_URI: mongodb://mongodb:27017/novacart_orders
+      JWT_SECRET: ${JWT_SECRET:-novacart_dev_jwt_secret_2026}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-novacart_internal_key_2026}
+      INVENTORY_SERVICE_URL: http://inventory-service:3004
+      NOTIFICATIONS_SERVICE_URL: http://notifications-service:3003
+      CORS_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      inventory-service:
+        condition: service_started
+      notifications-service:
+        condition: service_started
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+    container_name: novacart-api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-novacart_dev_jwt_secret_2026}
+      AUTH_SERVICE_URL: http://auth-service:3001
+      ORDERS_SERVICE_URL: http://orders-service:3002
+      NOTIFICATIONS_SERVICE_URL: http://notifications-service:3003
+      INVENTORY_SERVICE_URL: http://inventory-service:3004
+      CORS_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
+    depends_on:
+      - auth-service
+      - orders-service
+      - notifications-service
+      - inventory-service
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      args:
+        NEXT_PUBLIC_API_GATEWAY_URL: http://localhost:3000/api
+        NEXT_PUBLIC_WS_URL: http://localhost:3003
+    container_name: novacart-frontend
+    ports:
+      - "3100:3100"
+    environment:
+      PORT: 3100
+      NEXT_PUBLIC_API_GATEWAY_URL: http://localhost:3000/api
+      NEXT_PUBLIC_WS_URL: http://localhost:3003
+      API_GATEWAY_INTERNAL_URL: http://api-gateway:3000/api
+    depends_on:
+      - api-gateway
+
+volumes:
+  mongo_data:
