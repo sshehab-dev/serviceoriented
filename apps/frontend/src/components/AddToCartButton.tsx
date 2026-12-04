@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ShoppingCart } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { addToCart } from '@/lib/client-auth';
 
@@ -30,23 +30,23 @@ export function AddToCartButton({
       type="button"
       disabled={disabled}
       onClick={handleClick}
-      className={`flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition ${
+      className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm transition ${
         disabled
-          ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+          ? 'cursor-not-allowed bg-slate-100 text-slate-400'
           : added
-            ? 'border-emerald-600 bg-emerald-600 text-white'
-            : 'amazon-btn-primary border-[#FCD200] text-[#0F1111]'
+            ? 'bg-emerald-600 text-white'
+            : 'store-btn-primary'
       }`}
     >
       {added ? (
         <>
           <Check className="h-4 w-4" />
-          <span>Added to Cart</span>
+          <span>Added to Bag</span>
         </>
       ) : (
         <>
-          <ShoppingCart className="h-4 w-4" />
-          <span>{disabled ? 'Out of Stock' : label || 'Add to Cart'}</span>
+          <Plus className="h-4 w-4" />
+          <span>{disabled ? 'Out of Stock' : label || 'Add to Bag'}</span>
         </>
       )}
     </button>

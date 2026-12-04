@@ -9,110 +9,83 @@ export function ProductCard({ product }: { product: ProductItem }) {
     visual.listPrice > product.price
       ? Math.round(((visual.listPrice - product.price) / visual.listPrice) * 100)
       : 0;
-  const fullStars = Math.round(product.rating);
 
   return (
-    <div className="group flex flex-col justify-between overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:shadow-lg">
-      {/* Studio Image Stage */}
+    <div className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-xl">
+      {/* Studio Image Showcase */}
       <Link
         href={`/catalog/${encodeURIComponent(product.sku)}`}
-        className="relative flex aspect-square items-center justify-center overflow-hidden bg-[#F7F8F8] p-6"
+        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#F7F8FA] p-6"
       >
         <img
           src={visual.image}
           alt={product.name}
           className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
         />
-        <span
-          className={`absolute left-3 top-3 rounded px-2 py-0.5 text-[11px] font-bold tracking-wide shadow-sm ${
-            visual.badge === 'Best Seller'
-              ? 'bg-[#E47911] text-white'
-              : visual.badge === 'Limited Deal'
-                ? 'bg-[#CC0C39] text-white'
-                : 'bg-[#232F3E] text-white'
-          }`}
-        >
+        <span className="absolute left-3.5 top-3.5 rounded-lg bg-slate-900/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
           {visual.badge}
         </span>
-        <span className="absolute right-3 top-3 rounded bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-slate-600 shadow-sm">
-          {product.category}
-        </span>
+        {discountPct > 0 && (
+          <span className="absolute right-3.5 top-3.5 rounded-lg bg-emerald-600 px-2 py-1 text-[11px] font-bold text-white shadow-sm">
+            Save {discountPct}%
+          </span>
+        )}
       </Link>
 
-      {/* Product Details */}
-      <div className="flex flex-1 flex-col justify-between p-4">
+      {/* Product Body */}
+      <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            {visual.brand}
+          <div className="flex items-center justify-between text-[11px] font-semibold">
+            <span className="uppercase tracking-wider text-emerald-700">
+              {visual.brand} • {product.category}
+            </span>
+            <span className="inline-flex items-center gap-1 text-slate-700">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              <span>{product.rating.toFixed(1)}</span>
+              <span className="text-slate-400">({visual.reviews.toLocaleString()})</span>
+            </span>
           </div>
+
           <Link
             href={`/catalog/${encodeURIComponent(product.sku)}`}
-            className="mt-1 line-clamp-2 text-base font-bold leading-snug text-[#0F1111] hover:text-[#C7511F]"
+            className="mt-2 line-clamp-1 block text-lg font-bold text-slate-900 hover:text-emerald-700"
           >
             {product.name}
           </Link>
 
-          {/* Rating & Reviews */}
-          <div className="mt-1.5 flex items-center gap-1.5">
-            <div className="flex items-center text-[#FFA41C]">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={`h-3.5 w-3.5 ${
-                    i < fullStars ? 'fill-[#FFA41C] text-[#FFA41C]' : 'text-slate-300'
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-xs font-semibold text-[#007185]">
-              {product.rating.toFixed(1)} ({visual.reviews.toLocaleString()})
-            </span>
-          </div>
-
-          <p className="mt-2 line-clamp-2 text-xs text-slate-600">
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
             {product.description}
           </p>
         </div>
 
-        {/* Price + Prime/Express + Button */}
-        <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-3">
-          <div>
-            {discountPct > 0 && (
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className="rounded bg-[#CC0C39] px-1.5 py-0.5 text-[11px] font-bold text-white">
-                  -{discountPct}%
+        <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+          <div className="flex items-end justify-between">
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-black tracking-tight text-slate-900">
+                  ${product.price.toLocaleString()}
                 </span>
-                <span className="text-slate-500">Limited time deal</span>
+                {discountPct > 0 && (
+                  <span className="text-xs text-slate-400 line-through">
+                    ${visual.listPrice.toLocaleString()}
+                  </span>
+                )}
               </div>
-            )}
-            <div className="mt-1 flex items-baseline gap-2">
-              <div className="flex items-start font-bold text-[#0F1111]">
-                <span className="mt-1 text-xs">$</span>
-                <span className="text-2xl leading-none">
-                  {Math.floor(product.price)}
-                </span>
-                <span className="mt-0.5 text-xs">00</span>
+              <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                <Truck className="h-3 w-3 text-emerald-600" />
+                <span>Next-day dispatch</span>
               </div>
-              {discountPct > 0 && (
-                <span className="text-xs text-slate-500 line-through">
-                  List: ${visual.listPrice}.00
-                </span>
-              )}
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 font-bold text-[#007185]">
-              <Truck className="h-3.5 w-3.5 text-[#FF9900]" />
-              <span>SHEHAB Express</span>
-            </span>
             <span
-              className={`inline-flex items-center gap-1 font-semibold ${
-                product.stock > 0 ? 'text-[#007600]' : 'text-[#B12704]'
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                product.stock > 0
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-rose-50 text-rose-700'
               }`}
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              {product.stock > 0 ? `In Stock (${product.stock})` : 'Out of stock'}
+              <ShieldCheck className="h-3 w-3" />
+              {product.stock > 0 ? `${product.stock} left` : 'Sold out'}
             </span>
           </div>
 

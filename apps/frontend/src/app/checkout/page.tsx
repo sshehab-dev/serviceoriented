@@ -73,43 +73,42 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
         <div>
-          <h1 className="text-2xl font-black text-[#0F1111]">
-            SHEHAB STORE Shopping Cart
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">
+            Shopping Bag &amp; Checkout
           </h1>
-          <p className="mt-0.5 text-xs text-slate-600">
-            Checkout synchronizes <strong>Orders Service</strong>, reserves stock in{' '}
-            <strong>Inventory Service</strong>, and triggers a live WebSocket notification.
+          <p className="mt-1 text-xs text-slate-600">
+            Submitting calls <strong>Orders Service</strong>, reserves stock in{' '}
+            <strong>Inventory Service</strong>, and emits a live WebSocket notification.
           </p>
         </div>
-        <span className="rounded-full bg-[#232F3E] px-3 py-1 text-xs font-bold text-[#FF9900]">
+        <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white">
           CSR (Client-Side Rendering)
         </span>
       </div>
 
       {cart.length === 0 ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-12 text-center shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
           <ShoppingBag className="mx-auto h-12 w-12 text-slate-300" />
-          <h2 className="mt-3 text-lg font-bold text-[#0F1111]">
-            Your SHEHAB STORE Cart is empty
+          <h2 className="mt-3 text-lg font-bold text-slate-900">
+            Your SHEHAB STORE bag is empty
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Explore our laptops, studio audio, monitors, and accessories to get started.
+          <p className="mt-1 text-sm text-slate-500">
+            Browse workstations, audio gear, monitors, and accessories to add items.
           </p>
           <Link
             href="/catalog"
-            className="amazon-btn-primary mt-5 inline-block rounded-full border px-6 py-2.5 text-sm font-bold shadow-sm"
+            className="store-btn-accent mt-5 inline-block rounded-xl px-6 py-2.5 text-sm font-bold shadow-sm"
           >
-            Shop Today&apos;s Deals
+            Browse Catalog
           </Link>
         </div>
       ) : (
         <form onSubmit={handlePlaceOrder} className="grid gap-6 lg:grid-cols-12">
-          {/* Left: Cart Line Items */}
           <div className="space-y-4 lg:col-span-8">
-            <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white shadow-sm">
+            <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-sm">
               {cart.map((item) => {
                 const visual = getProductVisual(item.sku, item.price);
                 return (
@@ -120,7 +119,7 @@ export default function CheckoutPage() {
                     <div className="flex items-center gap-4">
                       <Link
                         href={`/catalog/${encodeURIComponent(item.sku)}`}
-                        className="flex h-24 w-24 shrink-0 items-center justify-center rounded-md bg-[#F7F8F8] p-2"
+                        className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#F7F8FA] p-2"
                       >
                         <img
                           src={visual.image}
@@ -131,23 +130,23 @@ export default function CheckoutPage() {
                       <div>
                         <Link
                           href={`/catalog/${encodeURIComponent(item.sku)}`}
-                          className="text-base font-bold text-[#0F1111] hover:text-[#C7511F]"
+                          className="text-base font-bold text-slate-900 hover:text-emerald-700"
                         >
                           {item.name}
                         </Link>
-                        <div className="mt-0.5 text-xs font-semibold text-[#007600]">
-                          In Stock • SHEHAB Express FREE Delivery
+                        <div className="mt-0.5 text-xs font-semibold text-emerald-700">
+                          In Stock • Express Dispatch
                         </div>
                         <div className="mt-1 font-mono text-[11px] text-slate-500">
                           SKU: {item.sku} • ${item.price}.00 each
                         </div>
 
                         <div className="mt-3 flex items-center gap-3">
-                          <div className="inline-flex items-center rounded-full border border-slate-300 bg-[#F0F2F2]">
+                          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50">
                             <button
                               type="button"
                               onClick={() => updateQty(item.sku, -1)}
-                              className="px-3 py-1 text-sm font-bold hover:bg-slate-200 rounded-l-full"
+                              className="rounded-l-xl px-3 py-1 text-sm font-bold hover:bg-slate-200"
                             >
                               -
                             </button>
@@ -157,7 +156,7 @@ export default function CheckoutPage() {
                             <button
                               type="button"
                               onClick={() => updateQty(item.sku, 1)}
-                              className="px-3 py-1 text-sm font-bold hover:bg-slate-200 rounded-r-full"
+                              className="rounded-r-xl px-3 py-1 text-sm font-bold hover:bg-slate-200"
                             >
                               +
                             </button>
@@ -165,17 +164,17 @@ export default function CheckoutPage() {
                           <button
                             type="button"
                             onClick={() => updateQty(item.sku, -item.quantity)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#007185] hover:text-[#B12704] hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            <span>Delete</span>
+                            <span>Remove</span>
                           </button>
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right">
-                      <div className="text-lg font-bold text-[#0F1111]">
+                      <div className="text-lg font-black text-slate-900">
                         ${(item.price * item.quantity).toFixed(2)}
                       </div>
                     </div>
@@ -185,12 +184,11 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Right: Amazon Order Summary Box */}
           <div className="lg:col-span-4">
-            <div className="sticky top-28 space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center gap-2 rounded-md bg-emerald-50 p-2.5 text-xs font-semibold text-[#007600]">
+            <div className="sticky top-24 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
                 <Truck className="h-4 w-4 shrink-0" />
-                <span>Your order qualifies for FREE SHEHAB Express Shipping.</span>
+                <span>Complimentary express shipping applied.</span>
               </div>
 
               <div>
@@ -203,27 +201,27 @@ export default function CheckoutPage() {
                   minLength={5}
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
-                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#FF9900] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
                 />
               </div>
 
-              <div className="space-y-1.5 border-t border-slate-100 pt-3 text-sm">
+              <div className="space-y-2 border-t border-slate-100 pt-3 text-sm">
                 <div className="flex justify-between text-slate-600">
-                  <span>Items ({totalCount}):</span>
+                  <span>Items ({totalCount})</span>
                   <span>${total.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Express Shipping:</span>
-                  <span className="font-semibold text-[#007600]">FREE</span>
+                  <span>Shipping</span>
+                  <span className="font-semibold text-emerald-700">FREE</span>
                 </div>
-                <div className="flex justify-between border-t border-slate-100 pt-2 text-lg font-bold text-[#B12704]">
-                  <span>Order Total:</span>
+                <div className="flex justify-between border-t border-slate-100 pt-2.5 text-lg font-black text-slate-900">
+                  <span>Order Total</span>
                   <span>${total.toFixed(2)}</span>
                 </div>
               </div>
 
               {error && (
-                <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
                   {error}
                 </div>
               )}
@@ -231,10 +229,10 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="amazon-btn-primary flex w-full items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-bold shadow-sm disabled:opacity-50"
+                className="store-btn-accent flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold shadow-sm disabled:opacity-50"
               >
                 <ShoppingBag className="h-4 w-4" />
-                <span>{loading ? 'Reserving Stock & Placing Order...' : 'Place Your Order'}</span>
+                <span>{loading ? 'Reserving Stock & Placing Order...' : 'Complete Order'}</span>
               </button>
 
               <div className="space-y-1 pt-1 text-[11px] text-slate-500">

@@ -35,7 +35,7 @@ export const PRODUCT_VISUALS: Record<string, ProductVisual> = {
     brand: 'AeroBook',
     listPrice: 1499,
     reviews: 2847,
-    badge: "Shehab's Choice",
+    badge: 'Flagship Pick',
     highlights: [
       '14-inch high-brightness anti-glare pro display',
       '16GB unified high-speed memory & 512GB NVMe SSD',
@@ -48,7 +48,7 @@ export const PRODUCT_VISUALS: Record<string, ProductVisual> = {
     brand: 'Pulse Audio',
     listPrice: 299,
     reviews: 4120,
-    badge: 'Best Seller',
+    badge: 'Staff Favorite',
     highlights: [
       'Hybrid adaptive active noise cancellation (-45dB)',
       '40mm custom acoustic drivers with studio tuning',
@@ -87,7 +87,7 @@ export const PRODUCT_VISUALS: Record<string, ProductVisual> = {
     brand: 'PrecisionGlide',
     listPrice: 109,
     reviews: 3210,
-    badge: 'Best Seller',
+    badge: 'Staff Favorite',
     highlights: [
       'Ultra-lightweight 59g sculpted ergonomic silhouette',
       '26,000 DPI flagship optical sensor for zero latency',
@@ -100,7 +100,7 @@ export const PRODUCT_VISUALS: Record<string, ProductVisual> = {
     brand: 'ThunderHub',
     listPrice: 219,
     reviews: 742,
-    badge: "Shehab's Choice",
+    badge: 'Flagship Pick',
     highlights: [
       'Dual 4K 60Hz HDMI outputs for multi-monitor setups',
       '100W USB-C Power Delivery pass-through charging',

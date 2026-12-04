@@ -43,11 +43,11 @@ export default async function ProductDetailPage({
 
   if (!product) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-10 text-center">
-        <h1 className="text-xl font-bold text-[#0F1111]">Product not found</h1>
+      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <h1 className="text-xl font-bold text-slate-900">Product not found</h1>
         <Link
           href="/catalog"
-          className="mt-4 inline-block text-sm font-semibold text-[#007185] hover:text-[#C7511F] hover:underline"
+          className="mt-4 inline-block text-sm font-semibold text-emerald-700 hover:underline"
         >
           Back to SHEHAB STORE Catalog
         </Link>
@@ -60,159 +60,147 @@ export default async function ProductDetailPage({
     visual.listPrice > product.price
       ? Math.round(((visual.listPrice - product.price) / visual.listPrice) * 100)
       : 0;
-  const fullStars = Math.round(product.rating);
 
   return (
-    <div className="space-y-5">
-      {/* Breadcrumb + ISR badge */}
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <Link
           href="/catalog"
-          className="inline-flex items-center gap-1.5 font-semibold text-[#007185] hover:text-[#C7511F] hover:underline"
+          className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-emerald-700"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Catalog ({product.category})</span>
         </Link>
-        <span className="rounded-full bg-[#232F3E] px-3 py-1 font-bold text-[#FF9900]">
+        <span className="rounded-full bg-emerald-600 px-3 py-1 font-bold text-white">
           ISR Dynamic Product Page (revalidate = 60s)
         </span>
       </div>
 
-      {/* Amazon 3-Column Product Detail Stage */}
-      <div className="grid gap-6 rounded-lg border border-slate-200 bg-white p-6 shadow-sm lg:grid-cols-12">
-        {/* Column 1: Studio Photo */}
-        <div className="lg:col-span-5">
-          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-[#F7F8F8] p-8">
+      {/* Original 2-Column Editorial Product Stage */}
+      <div className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-10 lg:grid-cols-12">
+        {/* Studio Gallery Stage */}
+        <div className="lg:col-span-6">
+          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-slate-100 bg-[#F7F8FA] p-10">
             <img
               src={visual.image}
               alt={product.name}
               className="h-full w-full object-contain"
             />
-            <span className="absolute left-3 top-3 rounded bg-[#232F3E] px-2.5 py-1 text-xs font-bold text-white">
+            <span className="absolute left-4 top-4 rounded-lg bg-slate-900 px-3 py-1 text-xs font-bold text-white">
               {visual.badge}
             </span>
           </div>
         </div>
 
-        {/* Column 2: Product Info & Bullets */}
-        <div className="space-y-4 lg:col-span-4">
-          <div>
-            <Link
-              href={`/catalog?category=${encodeURIComponent(product.category)}`}
-              className="text-xs font-semibold text-[#007185] hover:text-[#C7511F] hover:underline"
-            >
-              Visit the {visual.brand} Store
-            </Link>
-            <h1 className="mt-1 text-2xl font-bold leading-tight text-[#0F1111]">
+        {/* Specifications & Purchase Panel */}
+        <div className="flex flex-col justify-between space-y-6 lg:col-span-6">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Link
+                href={`/catalog?category=${encodeURIComponent(product.category)}`}
+                className="text-xs font-bold uppercase tracking-wider text-emerald-700 hover:underline"
+              >
+                {visual.brand} • {product.category}
+              </Link>
+              <span className="font-mono text-xs text-slate-400">SKU: {product.sku}</span>
+            </div>
+
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">
               {product.name}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <div className="flex items-center gap-0.5 text-[#FFA41C]">
+
+            <div className="flex items-center gap-2 text-xs">
+              <div className="flex items-center gap-0.5 text-amber-400">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
                     key={i}
                     className={`h-4 w-4 ${
-                      i < fullStars ? 'fill-[#FFA41C] text-[#FFA41C]' : 'text-slate-300'
+                      i < Math.round(product.rating)
+                        ? 'fill-amber-400 text-amber-400'
+                        : 'text-slate-200'
                     }`}
                   />
                 ))}
               </div>
-              <span className="font-semibold text-[#007185]">
-                {product.rating.toFixed(1)} • {visual.reviews.toLocaleString()} ratings
+              <span className="font-bold text-slate-800">{product.rating.toFixed(1)}</span>
+              <span className="text-slate-500">
+                ({visual.reviews.toLocaleString()} verified reviews)
               </span>
-              <span className="text-slate-400">|</span>
-              <span className="font-mono text-slate-500">SKU: {product.sku}</span>
+            </div>
+
+            <div className="flex flex-wrap items-baseline gap-3 border-y border-slate-100 py-4">
+              <span className="text-4xl font-black tracking-tight text-slate-900">
+                ${product.price.toLocaleString()}
+              </span>
+              {discountPct > 0 && (
+                <>
+                  <span className="text-sm text-slate-400 line-through">
+                    ${visual.listPrice.toLocaleString()}
+                  </span>
+                  <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                    Save {discountPct}%
+                  </span>
+                </>
+              )}
+            </div>
+
+            <p className="text-sm leading-relaxed text-slate-600">{product.description}</p>
+
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Key Highlights
+              </h2>
+              <ul className="mt-2.5 space-y-2 text-xs text-slate-700">
+                {visual.highlights.map((bullet, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
-          <div className="border-y border-slate-100 py-3">
-            {discountPct > 0 && (
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-xl font-light text-[#CC0C39]">-{discountPct}%</span>
-                <div className="flex items-start font-bold text-[#0F1111]">
-                  <span className="mt-1 text-xs">$</span>
-                  <span className="text-3xl leading-none">{Math.floor(product.price)}</span>
-                  <span className="mt-0.5 text-xs">00</span>
-                </div>
-              </div>
-            )}
-            {discountPct > 0 && (
-              <div className="mt-1 text-xs text-slate-500">
-                List Price:{' '}
-                <span className="line-through">${visual.listPrice}.00</span>
-              </div>
-            )}
-            <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#007185]">
-              <Truck className="h-4 w-4 text-[#FF9900]" />
-              <span>SHEHAB Express • FREE Same-Day Delivery</span>
-            </div>
-          </div>
-
-          <div>
-            <h2 className="text-sm font-bold text-[#0F1111]">About this item</h2>
-            <p className="mt-1.5 text-sm text-slate-700">{product.description}</p>
-            <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
-              {visual.highlights.map((bullet, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007185]" />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Column 3: Amazon Buy Box */}
-        <div className="lg:col-span-3">
-          <div className="space-y-4 rounded-lg border border-slate-300 bg-white p-5">
-            <div className="flex items-start font-bold text-[#0F1111]">
-              <span className="mt-1 text-xs">$</span>
-              <span className="text-3xl leading-none">{Math.floor(product.price)}</span>
-              <span className="mt-0.5 text-xs">00</span>
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
+                <Truck className="h-4 w-4 text-emerald-600" />
+                <span>Next-day dispatch across Egypt</span>
+              </span>
+              <span
+                className={`font-bold ${
+                  product.stock > 0 ? 'text-emerald-700' : 'text-rose-700'
+                }`}
+              >
+                {product.stock > 0 ? `${product.stock} in stock` : 'Out of Stock'}
+              </span>
             </div>
 
-            <div className="space-y-1 text-xs text-slate-700">
-              <div className="font-semibold text-[#007185]">
-                FREE delivery Tomorrow
-              </div>
-              <div>Deliver to Cairo, Egypt</div>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <AddToCartButton
+                sku={product.sku}
+                name={product.name}
+                price={product.price}
+                disabled={product.stock <= 0}
+              />
+              <Link
+                href="/checkout"
+                className="store-btn-accent flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm transition"
+              >
+                Go to Checkout
+              </Link>
             </div>
 
-            <div
-              className={`text-base font-bold ${
-                product.stock > 0 ? 'text-[#007600]' : 'text-[#B12704]'
-              }`}
-            >
-              {product.stock > 0 ? `In Stock (${product.stock} left)` : 'Out of Stock'}
-            </div>
-
-            <AddToCartButton
-              sku={product.sku}
-              name={product.name}
-              price={product.price}
-              disabled={product.stock <= 0}
-            />
-
-            <Link
-              href="/checkout"
-              className="amazon-btn-secondary block w-full rounded-full border py-2 text-center text-sm font-semibold shadow-sm"
-            >
-              Go to Cart &amp; Checkout
-            </Link>
-
-            <div className="space-y-2 border-t border-slate-100 pt-3 text-[11px] text-slate-600">
-              <div className="flex items-center gap-2">
-                <Lock className="h-3.5 w-3.5 text-slate-500" />
-                <span>Secure JWT SOA transaction</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-slate-500" />
-                <span>Ships from SHEHAB Fulfillment</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
-                <span>Instant stock release on cancellation</span>
-              </div>
+            <div className="flex flex-wrap gap-4 border-t border-slate-200/80 pt-3 text-[11px] text-slate-500">
+              <span className="inline-flex items-center gap-1">
+                <Lock className="h-3.5 w-3.5" /> JWT Secured
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5" /> Verified Inventory
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <RotateCcw className="h-3.5 w-3.5" /> Instant Release on Cancel
+              </span>
             </div>
           </div>
         </div>

@@ -32,19 +32,19 @@ export default function AboutPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-block rounded-full bg-[#232F3E] px-3 py-1 text-xs font-bold text-[#FF9900]">
+          <span className="inline-block rounded-full bg-slate-900 px-3 py-1 text-xs font-bold text-white">
             Rendering Method: SSG (Static Site Generation)
           </span>
           <span className="text-xs font-semibold text-slate-600">
             Static Build Timestamp: <code>{BUILD_TIMESTAMP}</code>
           </span>
         </div>
-        <h1 className="mt-3 text-2xl font-black text-[#0F1111]">
+        <h1 className="mt-3 text-2xl font-black tracking-tight text-slate-900">
           SHEHAB STORE — Service-Oriented Architecture (CS425)
         </h1>
-        <p className="mt-2 text-sm text-slate-700">
+        <p className="mt-2 text-sm text-slate-600">
           This page is statically generated at build time using{' '}
           <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">
             export const dynamic = &apos;force-static&apos;
@@ -54,15 +54,15 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-[#F0F2F2] px-6 py-3.5">
-          <h2 className="text-base font-bold text-[#0F1111]">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 bg-slate-50 px-6 py-3.5">
+          <h2 className="text-base font-bold text-slate-900">
             Next.js Rendering Strategy Matrix
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-600">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-3">Route</th>
                 <th className="px-6 py-3">Rendering Method</th>
@@ -72,10 +72,10 @@ export default function AboutPage() {
             <tbody className="divide-y divide-slate-200">
               {rows.map((row) => (
                 <tr key={row.page}>
-                  <td className="px-6 py-4 font-mono text-xs font-bold text-[#007185]">
+                  <td className="px-6 py-4 font-mono text-xs font-bold text-emerald-700">
                     {row.page}
                   </td>
-                  <td className="px-6 py-4 font-bold text-[#0F1111]">{row.method}</td>
+                  <td className="px-6 py-4 font-bold text-slate-900">{row.method}</td>
                   <td className="px-6 py-4 text-slate-600">{row.reason}</td>
                 </tr>
               ))}
@@ -85,8 +85,8 @@ export default function AboutPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="font-bold text-[#0F1111]">Service Ownership &amp; Databases</h3>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h3 className="font-bold text-slate-900">Service Ownership &amp; Databases</h3>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li>
               • <strong>API Gateway (:3000)</strong> — Shared entry point &amp; JWT header forwarding
@@ -105,8 +105,8 @@ export default function AboutPage() {
             </li>
           </ul>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="font-bold text-[#0F1111]">NestJS Building Blocks Included</h3>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h3 className="font-bold text-slate-900">NestJS Building Blocks Included</h3>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li>
               • <strong>Controllers &amp; Modules</strong> — Clean feature isolation per service

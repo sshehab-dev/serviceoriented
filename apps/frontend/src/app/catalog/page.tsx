@@ -32,24 +32,23 @@ export default async function CatalogPage() {
   const generatedAt = new Date().toISOString();
 
   return (
-    <div className="space-y-5">
-      {/* Compact Store Header + ISR Indicator */}
-      <div className="rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-black text-[#0F1111]">
-              SHEHAB STORE Electronics Catalog
+            <h1 className="text-2xl font-black tracking-tight text-slate-900">
+              SHEHAB STORE Hardware Catalog
             </h1>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Served from the Teammate <strong>Inventory Service</strong> via API Gateway
+            <p className="mt-1 text-xs text-slate-600">
+              Fetched from the Teammate <strong>Inventory Service</strong> via API Gateway
               with Next.js ISR (<code>revalidate = 60</code>).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-[#232F3E] px-3 py-1 font-bold text-[#FF9900]">
+            <span className="rounded-full bg-emerald-600 px-3 py-1 font-bold text-white">
               ISR (60s)
             </span>
-            <span className="rounded bg-slate-100 px-2.5 py-1 text-slate-600">
+            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600">
               Source: <code>{source}</code> • <code>{generatedAt.slice(11, 19)}Z</code>
             </span>
           </div>
@@ -58,8 +57,8 @@ export default async function CatalogPage() {
 
       <Suspense
         fallback={
-          <div className="rounded-lg bg-white p-8 text-center text-sm text-slate-500">
-            Loading catalog...
+          <div className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500">
+            Loading store catalog...
           </div>
         }
       >
