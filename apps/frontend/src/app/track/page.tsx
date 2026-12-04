@@ -1,12 +1,19 @@
 'use client';
 
-import { FastForward, Radio, RefreshCw, XCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  FastForward,
+  Package,
+  Radio,
+  RefreshCw,
+  XCircle,
+} from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { io, Socket } from 'socket.io-client';
 import { getAuthToken } from '@/lib/client-auth';
-import { API_GATEWAY_URL, WS_URL } from '@/lib/config';
+import { API_GATEWAY_URL, getProductVisual, WS_URL } from '@/lib/config';
 
 interface OrderItem {
   sku: string;
@@ -50,22 +57,25 @@ function TrackContent() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const loadOrders = useCallback(async (authToken: string) => {
-    try {
-      const res = await fetch(`${API_GATEWAY_URL}/orders`, {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      const body = await res.json();
-      if (res.ok && Array.isArray(body?.data)) {
-        setOrders(body.data);
-        if (!selectedOrderId && body.data.length > 0) {
-          setSelectedOrderId(body.data[0]._id);
+  const loadOrders = useCallback(
+    async (authToken: string) => {
+      try {
+        const res = await fetch(`${API_GATEWAY_URL}/orders`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        });
+        const body = await res.json();
+        if (res.ok && Array.isArray(body?.data)) {
+          setOrders(body.data);
+          if (!selectedOrderId && body.data.length > 0) {
+            setSelectedOrderId(body.data[0]._id);
+          }
         }
+      } catch {
+        setError('Could not load orders from API Gateway');
       }
-    } catch {
-      setError('Could not load orders from API Gateway');
-    }
-  }, [selectedOrderId]);
+    },
+    [selectedOrderId],
+  );
 
   const loadOrderDetail = useCallback(async (authToken: string, orderId: string) => {
     if (!orderId) return;
@@ -166,16 +176,20 @@ function TrackContent() {
 
   if (!token) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-        <h2 className="text-lg font-bold text-slate-900">Sign in to use Live WebSocket Tracking</h2>
-        <p className="mt-2 text-sm text-slate-600">
-          Log in with the Demo Customer account and place an order to watch live Socket.IO events.
+      <div className="rounded-lg border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <Package className="mx-auto h-12 w-12 text-slate-300" />
+        <h2 className="mt-3 text-lg font-bold text-[#0F1111]">
+          Sign in to track your SHEHAB STORE package live
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Log in with the Demo Customer account and place an order to watch live Socket.IO
+          WebSocket events.
         </p>
         <Link
           href="/login"
-          className="mt-4 inline-block rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="amazon-btn-primary mt-5 inline-block rounded-full border px-6 py-2.5 text-sm font-bold shadow-sm"
         >
-          Go to Login
+          Sign In
         </Link>
       </div>
     );
@@ -184,45 +198,53 @@ function TrackContent() {
   const currentStepIdx = activeOrder ? STEPS.indexOf(activeOrder.status) : -1;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6">
+    <div className="space-y-5">
+      {/* Header Strip */}
+      <div className="rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-block rounded-full bg-amber-600 px-3 py-1 text-xs font-bold text-white">
-            Rendering Method: CSR (Client-Side Rendering) + Real-Time WebSockets
-          </span>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-              wsConnected
-                ? 'bg-emerald-600 text-white'
-                : 'bg-slate-200 text-slate-700'
-            }`}
-          >
-            <Radio className="h-3.5 w-3.5" />
-            {wsConnected
-              ? `WebSocket Connected (${socketId})`
-              : 'Connecting to Socket.IO...'}
-          </span>
+          <div>
+            <h1 className="text-2xl font-black text-[#0F1111]">
+              Live Package Tracking &amp; Event Stream
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Subscribed to Socket.IO room <code>order:{selectedOrderId || '...'}</code> on{' '}
+              <strong>Notifications Service</strong>. Trigger a status update to observe zero-refresh
+              real-time push events.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-[#232F3E] px-3 py-1 text-xs font-bold text-[#FF9900]">
+              CSR + WebSockets
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                wsConnected
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-200 text-slate-700'
+              }`}
+            >
+              <Radio className="h-3.5 w-3.5" />
+              {wsConnected
+                ? `WebSocket Connected (${socketId})`
+                : 'Connecting to Socket.IO...'}
+            </span>
+          </div>
         </div>
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">
-          Live Order Tracking &amp; Event Stream
-        </h1>
-        <p className="mt-1 text-sm text-slate-700">
-          Subscribed to Socket.IO room <code>order:{selectedOrderId || '...'}</code> on{' '}
-          <strong>Notifications Service</strong>. Trigger a status update below to observe real-time
-          push events with zero page refresh.
-        </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
-        <div className="flex items-center gap-3">
-          <label className="text-xs font-bold uppercase text-slate-500">Select Order:</label>
+      {/* Controls Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="text-xs font-bold uppercase tracking-wide text-slate-500">
+            Select Order:
+          </label>
           <select
             value={selectedOrderId}
             onChange={(e) => {
               setSelectedOrderId(e.target.value);
               setLiveEvents([]);
             }}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium"
+            className="rounded-md border border-slate-300 bg-[#F0F2F2] px-3 py-2 text-sm font-semibold text-[#0F1111]"
           >
             {orders.length === 0 && <option value="">No orders found</option>}
             {orders.map((o) => (
@@ -234,7 +256,7 @@ function TrackContent() {
           <button
             type="button"
             onClick={() => loadOrders(token)}
-            className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+            className="rounded-md border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-50"
             title="Refresh order list"
           >
             <RefreshCw className="h-4 w-4" />
@@ -251,7 +273,7 @@ function TrackContent() {
                 activeOrder.status === 'CANCELLED'
               }
               onClick={handleAdvanceStatus}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
+              className="amazon-btn-primary inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold shadow-sm disabled:opacity-40"
             >
               <FastForward className="h-3.5 w-3.5" />
               <span>Advance Order Status (Live WS Push)</span>
@@ -265,7 +287,7 @@ function TrackContent() {
                 activeOrder.status === 'CANCELLED'
               }
               onClick={handleCancelOrder}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40"
             >
               <XCircle className="h-3.5 w-3.5" />
               <span>Cancel &amp; Release Stock</span>
@@ -282,42 +304,53 @@ function TrackContent() {
 
       {activeOrder && (
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex items-center justify-between">
+          <div className="space-y-5 lg:col-span-2">
+            {/* Stepper + Items */}
+            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                 <div>
-                  <div className="font-mono text-lg font-bold text-slate-900">
+                  <div className="font-mono text-lg font-black text-[#0F1111]">
                     {activeOrder.orderNumber}
                   </div>
-                  <div className="text-xs text-slate-500">
-                    Ship to: {activeOrder.shippingAddress}
+                  <div className="text-xs text-slate-600">
+                    Shipping to: <span className="font-medium">{activeOrder.shippingAddress}</span>
                   </div>
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-bold ${
                     activeOrder.status === 'CANCELLED'
                       ? 'bg-rose-100 text-rose-700'
-                      : 'bg-indigo-100 text-indigo-700'
+                      : activeOrder.status === 'DELIVERED'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-amber-100 text-[#C7511F]'
                   }`}
                 >
                   {activeOrder.status}
                 </span>
               </div>
 
+              {/* Amazon-style Progress Track */}
               <div className="mt-6 grid grid-cols-5 gap-2">
                 {STEPS.map((step, idx) => {
                   const completed =
                     activeOrder.status !== 'CANCELLED' && currentStepIdx >= idx;
                   return (
                     <div key={step} className="text-center">
+                      <div className="mb-2 flex justify-center">
+                        <CheckCircle2
+                          className={`h-5 w-5 ${
+                            completed ? 'text-[#007600]' : 'text-slate-300'
+                          }`}
+                        />
+                      </div>
                       <div
                         className={`h-2 rounded-full transition-all ${
-                          completed ? 'bg-indigo-600' : 'bg-slate-200'
+                          completed ? 'bg-[#007600]' : 'bg-slate-200'
                         }`}
                       />
                       <div
                         className={`mt-2 text-[11px] font-bold ${
-                          completed ? 'text-indigo-700' : 'text-slate-400'
+                          completed ? 'text-[#007600]' : 'text-slate-400'
                         }`}
                       >
                         {step}
@@ -327,18 +360,51 @@ function TrackContent() {
                 })}
               </div>
 
+              {/* Items inside Order */}
               <div className="mt-6 border-t border-slate-100 pt-4">
-                <h3 className="text-xs font-bold uppercase text-slate-500">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  Items in This Shipment
+                </h3>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {activeOrder.items.map((item, idx) => {
+                    const visual = getProductVisual(item.sku, item.unitPrice);
+                    return (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-3 rounded-md border border-slate-100 bg-[#F7F8F8] p-2.5"
+                      >
+                        <img
+                          src={visual.image}
+                          alt={item.name}
+                          className="h-12 w-12 rounded bg-white object-contain p-1"
+                        />
+                        <div className="min-w-0 text-xs">
+                          <div className="truncate font-bold text-[#0F1111]">
+                            {item.name}
+                          </div>
+                          <div className="text-slate-500">
+                            Qty {item.quantity} • ${item.unitPrice.toFixed(2)}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Persisted Order Timeline */}
+              <div className="mt-6 border-t border-slate-100 pt-4">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">
                   Persisted Order Timeline (novacart_orders)
                 </h3>
                 <ul className="mt-3 space-y-2">
                   {activeOrder.timeline.map((entry, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                      className="flex items-start justify-between rounded-md bg-[#F7F8F8] px-3 py-2 text-xs"
                     >
                       <div>
-                        <span className="font-bold text-slate-900">{entry.status}</span>
+                        <span className="font-bold text-[#0F1111]">{entry.status}</span>
                         <span className="ml-2 text-slate-600">{entry.note}</span>
                       </div>
                       <span className="text-slate-400">
@@ -351,25 +417,26 @@ function TrackContent() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Radio className="h-4 w-4 text-emerald-600" />
+          {/* Right: Socket.IO Event Stream */}
+          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F1111]">
+              <Radio className="h-4 w-4 text-[#007600]" />
               <span>Real-Time WebSocket Feed</span>
             </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Incoming <code>order:update</code> events received directly over Socket.IO.
+              Incoming <code>order:update</code> events received live over Socket.IO.
             </p>
             <div className="mt-4 space-y-2.5">
               {liveEvents.length === 0 ? (
-                <p className="rounded-lg bg-slate-50 p-4 text-center text-xs text-slate-500">
-                  Listening for live events... Click &ldquo;Advance Order Status&rdquo; to push a
-                  WebSocket event.
+                <p className="rounded-md bg-[#F7F8F8] p-4 text-center text-xs text-slate-500">
+                  Listening for live events... Click &ldquo;Advance Order Status&rdquo; to
+                  push a WebSocket event.
                 </p>
               ) : (
                 liveEvents.map((ev, idx) => (
                   <div
                     key={idx}
-                    className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs"
+                    className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs"
                   >
                     <div className="flex items-center justify-between font-bold text-emerald-900">
                       <span>{ev.eventType}</span>
@@ -392,7 +459,13 @@ function TrackContent() {
 
 export default function TrackPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm text-slate-500">Loading tracker...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-8 text-center text-sm text-slate-500">
+          Loading package tracker...
+        </div>
+      }
+    >
       <TrackContent />
     </Suspense>
   );

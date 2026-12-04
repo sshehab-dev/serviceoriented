@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ShoppingBag } from 'lucide-react';
+import { Check, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { addToCart } from '@/lib/client-auth';
 
@@ -9,18 +9,20 @@ export function AddToCartButton({
   name,
   price,
   disabled,
+  label,
 }: {
   sku: string;
   name: string;
   price: number;
   disabled?: boolean;
+  label?: string;
 }) {
   const [added, setAdded] = useState(false);
 
   const handleClick = () => {
     addToCart({ sku, name, price });
     setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
+    setTimeout(() => setAdded(false), 1600);
   };
 
   return (
@@ -28,12 +30,12 @@ export function AddToCartButton({
       type="button"
       disabled={disabled}
       onClick={handleClick}
-      className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+      className={`flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition ${
         disabled
-          ? 'cursor-not-allowed bg-slate-200 text-slate-500'
+          ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
           : added
-            ? 'bg-emerald-600 text-white'
-            : 'bg-indigo-600 text-white hover:bg-indigo-700'
+            ? 'border-emerald-600 bg-emerald-600 text-white'
+            : 'amazon-btn-primary border-[#FCD200] text-[#0F1111]'
       }`}
     >
       {added ? (
@@ -43,8 +45,8 @@ export function AddToCartButton({
         </>
       ) : (
         <>
-          <ShoppingBag className="h-4 w-4" />
-          <span>{disabled ? 'Out of Stock' : 'Add to Cart'}</span>
+          <ShoppingCart className="h-4 w-4" />
+          <span>{disabled ? 'Out of Stock' : label || 'Add to Cart'}</span>
         </>
       )}
     </button>

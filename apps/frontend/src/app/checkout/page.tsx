@@ -1,11 +1,11 @@
 'use client';
 
-import { ShoppingBag, Trash2 } from 'lucide-react';
+import { Lock, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { CartItem, getAuthToken, getCart, saveCart } from '@/lib/client-auth';
-import { API_GATEWAY_URL } from '@/lib/config';
+import { API_GATEWAY_URL, getProductVisual } from '@/lib/config';
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -30,6 +30,7 @@ export default function CheckoutPage() {
     saveCart(next);
   };
 
+  const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -72,103 +73,181 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
-        <span className="inline-block rounded-full bg-amber-600 px-3 py-1 text-xs font-bold text-white">
-          Rendering Method: CSR (Client-Side Rendering)
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
+        <div>
+          <h1 className="text-2xl font-black text-[#0F1111]">
+            SHEHAB STORE Shopping Cart
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-600">
+            Checkout synchronizes <strong>Orders Service</strong>, reserves stock in{' '}
+            <strong>Inventory Service</strong>, and triggers a live WebSocket notification.
+          </p>
+        </div>
+        <span className="rounded-full bg-[#232F3E] px-3 py-1 text-xs font-bold text-[#FF9900]">
+          CSR (Client-Side Rendering)
         </span>
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">Shopping Cart &amp; Checkout</h1>
-        <p className="mt-1 text-sm text-slate-700">
-          Placing an order calls <strong>Orders Service</strong>, which synchronously reserves
-          stock in the Teammate <strong>Inventory Service</strong> and broadcasts a live WebSocket
-          event via <strong>Notifications Service</strong>.
-        </p>
       </div>
 
       {cart.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-slate-600">Your cart is empty.</p>
+        <div className="rounded-lg border border-slate-200 bg-white p-12 text-center shadow-sm">
+          <ShoppingBag className="mx-auto h-12 w-12 text-slate-300" />
+          <h2 className="mt-3 text-lg font-bold text-[#0F1111]">
+            Your SHEHAB STORE Cart is empty
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Explore our laptops, studio audio, monitors, and accessories to get started.
+          </p>
           <Link
             href="/catalog"
-            className="mt-4 inline-block rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="amazon-btn-primary mt-5 inline-block rounded-full border px-6 py-2.5 text-sm font-bold shadow-sm"
           >
-            Browse Catalog (ISR)
+            Shop Today&apos;s Deals
           </Link>
         </div>
       ) : (
-        <form onSubmit={handlePlaceOrder} className="space-y-6">
-          <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-            {cart.map((item) => (
-              <div key={item.sku} className="flex items-center justify-between p-4">
-                <div>
-                  <div className="font-semibold text-slate-900">{item.name}</div>
-                  <div className="font-mono text-xs text-slate-500">
-                    {item.sku} • ${item.price} each
+        <form onSubmit={handlePlaceOrder} className="grid gap-6 lg:grid-cols-12">
+          {/* Left: Cart Line Items */}
+          <div className="space-y-4 lg:col-span-8">
+            <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white shadow-sm">
+              {cart.map((item) => {
+                const visual = getProductVisual(item.sku, item.price);
+                return (
+                  <div
+                    key={item.sku}
+                    className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex items-center gap-4">
+                      <Link
+                        href={`/catalog/${encodeURIComponent(item.sku)}`}
+                        className="flex h-24 w-24 shrink-0 items-center justify-center rounded-md bg-[#F7F8F8] p-2"
+                      >
+                        <img
+                          src={visual.image}
+                          alt={item.name}
+                          className="h-full w-full object-contain"
+                        />
+                      </Link>
+                      <div>
+                        <Link
+                          href={`/catalog/${encodeURIComponent(item.sku)}`}
+                          className="text-base font-bold text-[#0F1111] hover:text-[#C7511F]"
+                        >
+                          {item.name}
+                        </Link>
+                        <div className="mt-0.5 text-xs font-semibold text-[#007600]">
+                          In Stock • SHEHAB Express FREE Delivery
+                        </div>
+                        <div className="mt-1 font-mono text-[11px] text-slate-500">
+                          SKU: {item.sku} • ${item.price}.00 each
+                        </div>
+
+                        <div className="mt-3 flex items-center gap-3">
+                          <div className="inline-flex items-center rounded-full border border-slate-300 bg-[#F0F2F2]">
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.sku, -1)}
+                              className="px-3 py-1 text-sm font-bold hover:bg-slate-200 rounded-l-full"
+                            >
+                              -
+                            </button>
+                            <span className="px-3 text-xs font-bold">
+                              Qty: {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.sku, 1)}
+                              className="px-3 py-1 text-sm font-bold hover:bg-slate-200 rounded-r-full"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => updateQty(item.sku, -item.quantity)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#007185] hover:text-[#B12704] hover:underline"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="text-right">
+                      <div className="text-lg font-bold text-[#0F1111]">
+                        ${(item.price * item.quantity).toFixed(2)}
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => updateQty(item.sku, -1)}
-                    className="h-7 w-7 rounded border border-slate-300 text-sm font-bold hover:bg-slate-50"
-                  >
-                    -
-                  </button>
-                  <span className="w-6 text-center text-sm font-semibold">{item.quantity}</span>
-                  <button
-                    type="button"
-                    onClick={() => updateQty(item.sku, 1)}
-                    className="h-7 w-7 rounded border border-slate-300 text-sm font-bold hover:bg-slate-50"
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateQty(item.sku, -item.quantity)}
-                    className="ml-2 text-rose-500 hover:text-rose-700"
-                    aria-label="Remove item"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600">
-                Shipping Address
-              </label>
-              <input
-                type="text"
-                required
-                minLength={5}
-                value={shippingAddress}
-                onChange={(e) => setShippingAddress(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-
-            <div className="flex items-center justify-between border-t border-slate-100 pt-4">
-              <span className="text-base font-semibold text-slate-700">Order Total</span>
-              <span className="text-2xl font-bold text-slate-900">${total.toFixed(2)}</span>
-            </div>
-
-            {error && (
-              <div className="rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-700">
-                {error}
+          {/* Right: Amazon Order Summary Box */}
+          <div className="lg:col-span-4">
+            <div className="sticky top-28 space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center gap-2 rounded-md bg-emerald-50 p-2.5 text-xs font-semibold text-[#007600]">
+                <Truck className="h-4 w-4 shrink-0" />
+                <span>Your order qualifies for FREE SHEHAB Express Shipping.</span>
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-            >
-              <ShoppingBag className="h-4 w-4" />
-              <span>{loading ? 'Reserving Stock & Creating Order...' : 'Place Order'}</span>
-            </button>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+                  Shipping Address
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={5}
+                  value={shippingAddress}
+                  onChange={(e) => setShippingAddress(e.target.value)}
+                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#FF9900] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5 border-t border-slate-100 pt-3 text-sm">
+                <div className="flex justify-between text-slate-600">
+                  <span>Items ({totalCount}):</span>
+                  <span>${total.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-slate-600">
+                  <span>Express Shipping:</span>
+                  <span className="font-semibold text-[#007600]">FREE</span>
+                </div>
+                <div className="flex justify-between border-t border-slate-100 pt-2 text-lg font-bold text-[#B12704]">
+                  <span>Order Total:</span>
+                  <span>${total.toFixed(2)}</span>
+                </div>
+              </div>
+
+              {error && (
+                <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="amazon-btn-primary flex w-full items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-bold shadow-sm disabled:opacity-50"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                <span>{loading ? 'Reserving Stock & Placing Order...' : 'Place Your Order'}</span>
+              </button>
+
+              <div className="space-y-1 pt-1 text-[11px] text-slate-500">
+                <div className="flex items-center gap-1.5">
+                  <Lock className="h-3 w-3" />
+                  <span>Protected by API Gateway JWT Guard</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="h-3 w-3" />
+                  <span>Atomic stock reservation on Inventory Service</span>
+                </div>
+              </div>
+            </div>
           </div>
         </form>
       )}

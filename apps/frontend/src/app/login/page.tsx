@@ -1,6 +1,7 @@
 'use client';
 
 import { ShieldCheck, UserPlus } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { saveAuthSession } from '@/lib/client-auth';
@@ -47,24 +48,30 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <span className="inline-block rounded-full bg-amber-600 px-2.5 py-0.5 text-xs font-bold text-white">
-          Rendering Method: CSR (Client-Side Rendering)
-        </span>
-        <p className="mt-2 text-xs text-amber-900">
-          Authenticates against the shared <strong>Auth Service</strong> via API Gateway and
-          stores JWT in both <code>localStorage</code> (for WebSockets) and HTTP cookies (for SSR).
-        </p>
+    <div className="mx-auto max-w-md space-y-5 py-4">
+      <div className="text-center">
+        <Link href="/" className="inline-flex items-baseline gap-1 text-2xl font-black">
+          <span className="text-[#131921]">SHEHAB</span>
+          <span className="text-[#FF9900]">STORE</span>
+        </Link>
+        <div className="mt-1">
+          <span className="rounded-full bg-[#232F3E] px-2.5 py-0.5 text-[10px] font-bold text-[#FF9900]">
+            CSR • Auth Microservice JWT + Cookie
+          </span>
+        </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5 flex gap-2 rounded-lg bg-slate-100 p-1">
+      <div className="rounded-lg border border-slate-300 bg-white p-6 shadow-sm">
+        <h1 className="mb-4 text-xl font-bold text-[#0F1111]">
+          {mode === 'login' ? 'Sign in' : 'Create account'}
+        </h1>
+
+        <div className="mb-5 flex gap-1.5 rounded-md bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => setMode('login')}
-            className={`flex-1 rounded-md py-2 text-sm font-semibold ${
-              mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            className={`flex-1 rounded py-1.5 text-xs font-bold ${
+              mode === 'login' ? 'bg-white text-[#0F1111] shadow-sm' : 'text-slate-600'
             }`}
           >
             Sign In
@@ -72,8 +79,8 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setMode('register')}
-            className={`flex-1 rounded-md py-2 text-sm font-semibold ${
-              mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            className={`flex-1 rounded py-1.5 text-xs font-bold ${
+              mode === 'register' ? 'bg-white text-[#0F1111] shadow-sm' : 'text-slate-600'
             }`}
           >
             Create Account
@@ -83,43 +90,43 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Full Name</label>
+              <label className="block text-xs font-bold text-[#0F1111]">Your name</label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Ahmed Hassan"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                placeholder="Shehab Ahmed"
+                className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-[#FF9900] focus:outline-none focus:ring-2 focus:ring-[#FF9900]/30"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Email</label>
+            <label className="block text-xs font-bold text-[#0F1111]">Email</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-[#FF9900] focus:outline-none focus:ring-2 focus:ring-[#FF9900]/30"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Password</label>
+            <label className="block text-xs font-bold text-[#0F1111]">Password</label>
             <input
               type="password"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-[#FF9900] focus:outline-none focus:ring-2 focus:ring-[#FF9900]/30"
             />
           </div>
 
           {error && (
-            <div className="rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-700">
+            <div className="rounded border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
               {error}
             </div>
           )}
@@ -127,7 +134,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="amazon-btn-primary flex w-full items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-bold shadow-sm disabled:opacity-50"
           >
             {mode === 'login' ? (
               <ShieldCheck className="h-4 w-4" />
@@ -136,16 +143,16 @@ export default function LoginPage() {
             )}
             <span>
               {loading
-                ? 'Authenticating...'
+                ? 'Signing in...'
                 : mode === 'login'
-                  ? 'Sign In'
-                  : 'Register & Sign In'}
+                  ? 'Continue'
+                  : 'Create your SHEHAB STORE account'}
             </span>
           </button>
         </form>
 
-        <div className="mt-6 border-t border-slate-100 pt-4">
-          <div className="text-xs font-semibold text-slate-500">Quick Demo Credentials:</div>
+        <div className="mt-6 border-t border-slate-200 pt-4">
+          <div className="text-xs font-bold text-slate-600">Quick Demo Credentials:</div>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -154,7 +161,7 @@ export default function LoginPage() {
                 setEmail('customer@novacart.dev');
                 setPassword('Customer123!');
               }}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-md border border-slate-300 bg-[#F0F2F2] px-3 py-2 text-xs font-bold text-[#0F1111] hover:bg-slate-200"
             >
               Demo Customer
             </button>
@@ -165,7 +172,7 @@ export default function LoginPage() {
                 setEmail('admin@novacart.dev');
                 setPassword('Admin123!');
               }}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-md border border-slate-300 bg-[#F0F2F2] px-3 py-2 text-xs font-bold text-[#0F1111] hover:bg-slate-200"
             >
               Demo Admin
             </button>

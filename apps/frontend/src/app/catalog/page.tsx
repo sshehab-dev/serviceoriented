@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { AddToCartButton } from '@/components/AddToCartButton';
+import { Suspense } from 'react';
+import { CatalogBrowser } from '@/components/CatalogBrowser';
 import {
   API_GATEWAY_INTERNAL_URL,
   FALLBACK_PRODUCTS,
@@ -32,67 +32,39 @@ export default async function CatalogPage() {
   const generatedAt = new Date().toISOString();
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-6">
+    <div className="space-y-5">
+      {/* Compact Store Header + ISR Indicator */}
+      <div className="rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-block rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white">
-            Rendering Method: ISR (Incremental Static Regeneration — revalidate = 60s)
-          </span>
-          <span className="text-xs font-medium text-indigo-900">
-            Data Source: <code>{source}</code> • Generated: <code>{generatedAt}</code>
-          </span>
-        </div>
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">Product Catalog</h1>
-        <p className="mt-1 text-sm text-slate-700">
-          Catalog items are served from the Teammate <strong>Inventory Service</strong> via the
-          API Gateway and cached with ISR (<code>revalidate = 60</code>).
-        </p>
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((product) => (
-          <div
-            key={product.sku}
-            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-          >
-            <div>
-              <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">
-                  {product.category}
-                </span>
-                <span className="text-amber-600">★ {product.rating.toFixed(1)}</span>
-              </div>
-              <Link
-                href={`/catalog/${encodeURIComponent(product.sku)}`}
-                className="mt-3 block text-lg font-bold text-slate-900 hover:text-indigo-600"
-              >
-                {product.name}
-              </Link>
-              <p className="mt-1 text-xs font-mono text-slate-500">SKU: {product.sku}</p>
-              <p className="mt-2 text-sm text-slate-600">{product.description}</p>
-            </div>
-
-            <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xl font-bold text-slate-900">${product.price}</span>
-                <span
-                  className={`text-xs font-semibold ${
-                    product.stock > 0 ? 'text-emerald-600' : 'text-rose-600'
-                  }`}
-                >
-                  {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
-                </span>
-              </div>
-              <AddToCartButton
-                sku={product.sku}
-                name={product.name}
-                price={product.price}
-                disabled={product.stock <= 0}
-              />
-            </div>
+          <div>
+            <h1 className="text-2xl font-black text-[#0F1111]">
+              SHEHAB STORE Electronics Catalog
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Served from the Teammate <strong>Inventory Service</strong> via API Gateway
+              with Next.js ISR (<code>revalidate = 60</code>).
+            </p>
           </div>
-        ))}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full bg-[#232F3E] px-3 py-1 font-bold text-[#FF9900]">
+              ISR (60s)
+            </span>
+            <span className="rounded bg-slate-100 px-2.5 py-1 text-slate-600">
+              Source: <code>{source}</code> • <code>{generatedAt.slice(11, 19)}Z</code>
+            </span>
+          </div>
+        </div>
       </div>
+
+      <Suspense
+        fallback={
+          <div className="rounded-lg bg-white p-8 text-center text-sm text-slate-500">
+            Loading catalog...
+          </div>
+        }
+      >
+        <CatalogBrowser products={products} />
+      </Suspense>
     </div>
   );
 }

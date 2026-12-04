@@ -3,6 +3,26 @@
 @tailwind utilities;
 
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #EAEDED;
+  color: #0F1111;
+}
+
+.amazon-btn-primary {
+  background-color: #FFD814;
+  border-color: #FCD200;
+  color: #0F1111;
+}
+
+.amazon-btn-primary:hover:not(:disabled) {
+  background-color: #F7CA00;
+}
+
+.amazon-btn-secondary {
+  background-color: #FFA41C;
+  border-color: #FF8F00;
+  color: #0F1111;
+}
+
+.amazon-btn-secondary:hover:not(:disabled) {
+  background-color: #FA8900;
 }

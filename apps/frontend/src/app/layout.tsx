@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'NovaCart SOA | CS425 Service-Oriented E-Commerce Platform',
+  title: 'SHEHAB STORE | Electronics & Live Order Tracking (CS425 SOA)',
   description:
-    'CS425 Service-Oriented System featuring NestJS microservices, MongoDB, WebSockets, and Next.js CSR/SSR/SSG/ISR.',
+    'SHEHAB STORE — Amazon-style CS425 Service-Oriented E-Commerce Platform built with NestJS microservices, MongoDB, WebSockets, and Next.js.',
 };
 
 export default function RootLayout({
@@ -15,9 +16,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="flex min-h-screen flex-col bg-[#EAEDED] text-[#0F1111] antialiased">
         <Navbar />
-        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
+        <Footer />
       </body>
     </html>
   );
