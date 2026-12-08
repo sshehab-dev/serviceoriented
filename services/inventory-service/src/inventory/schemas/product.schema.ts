@@ -25,6 +25,9 @@ export class Product {
 
   @Prop({ default: 4.8 })
   rating!: number;
+
+  @Prop({ trim: true })
+  imageUrl?: string;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);

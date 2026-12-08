@@ -43,7 +43,7 @@ export default async function ProductDetailPage({
 
   if (!product) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white/95 p-10 text-center shadow-sm">
         <h1 className="text-xl font-bold text-slate-900">Product not found</h1>
         <Link
           href="/catalog"
@@ -55,7 +55,7 @@ export default async function ProductDetailPage({
     );
   }
 
-  const visual = getProductVisual(product.sku, product.price);
+  const visual = getProductVisual(product.sku, product.price, product.imageUrl);
   const discountPct =
     visual.listPrice > product.price
       ? Math.round(((visual.listPrice - product.price) / visual.listPrice) * 100)
@@ -63,7 +63,7 @@ export default async function ProductDetailPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="text-xs">
         <Link
           href="/catalog"
           className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-emerald-700"
@@ -71,14 +71,9 @@ export default async function ProductDetailPage({
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Catalog ({product.category})</span>
         </Link>
-        <span className="rounded-full bg-emerald-600 px-3 py-1 font-bold text-white">
-          ISR Dynamic Product Page (revalidate = 60s)
-        </span>
       </div>
 
-      {/* Original 2-Column Editorial Product Stage */}
-      <div className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-10 lg:grid-cols-12">
-        {/* Studio Gallery Stage */}
+      <div className="grid gap-8 rounded-3xl border border-slate-200/90 bg-white/95 p-6 shadow-sm backdrop-blur md:p-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-slate-100 bg-[#F7F8FA] p-10">
             <img
@@ -92,7 +87,6 @@ export default async function ProductDetailPage({
           </div>
         </div>
 
-        {/* Specifications & Purchase Panel */}
         <div className="flex flex-col justify-between space-y-6 lg:col-span-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -102,7 +96,7 @@ export default async function ProductDetailPage({
               >
                 {visual.brand} • {product.category}
               </Link>
-              <span className="font-mono text-xs text-slate-400">SKU: {product.sku}</span>
+              <span className="font-mono text-xs text-slate-400">Item #{product.sku}</span>
             </div>
 
             <h1 className="text-3xl font-black tracking-tight text-slate-900">
@@ -165,7 +159,7 @@ export default async function ProductDetailPage({
             <div className="flex items-center justify-between text-xs">
               <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
                 <Truck className="h-4 w-4 text-emerald-600" />
-                <span>Next-day dispatch across Egypt</span>
+                <span>Express delivery in Egypt &amp; United States</span>
               </span>
               <span
                 className={`font-bold ${
@@ -193,13 +187,13 @@ export default async function ProductDetailPage({
 
             <div className="flex flex-wrap gap-4 border-t border-slate-200/80 pt-3 text-[11px] text-slate-500">
               <span className="inline-flex items-center gap-1">
-                <Lock className="h-3.5 w-3.5" /> JWT Secured
+                <Lock className="h-3.5 w-3.5" /> Encrypted Checkout
               </span>
               <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5" /> Verified Inventory
+                <ShieldCheck className="h-3.5 w-3.5" /> 2-Year Warranty
               </span>
               <span className="inline-flex items-center gap-1">
-                <RotateCcw className="h-3.5 w-3.5" /> Instant Release on Cancel
+                <RotateCcw className="h-3.5 w-3.5" /> 30-Day Returns
               </span>
             </div>
           </div>

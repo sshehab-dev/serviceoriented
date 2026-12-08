@@ -8,10 +8,7 @@ import {
 
 export const revalidate = 60;
 
-async function fetchCatalogProducts(): Promise<{
-  products: ProductItem[];
-  source: 'live-api' | 'fallback';
-}> {
+async function fetchCatalogProducts(): Promise<ProductItem[]> {
   try {
     const res = await fetch(`${API_GATEWAY_INTERNAL_URL}/inventory/products`, {
       next: { revalidate: 60 },
@@ -19,46 +16,33 @@ async function fetchCatalogProducts(): Promise<{
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as ProductItem[];
     if (Array.isArray(data) && data.length > 0) {
-      return { products: data, source: 'live-api' };
+      return data;
     }
   } catch {
-    // Graceful fallback when building offline without running backend
+    // Graceful fallback when offline
   }
-  return { products: FALLBACK_PRODUCTS, source: 'fallback' };
+  return FALLBACK_PRODUCTS;
 }
 
 export default async function CatalogPage() {
-  const { products, source } = await fetchCatalogProducts();
-  const generatedAt = new Date().toISOString();
+  const products = await fetchCatalogProducts();
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900">
-              SHEHAB STORE Hardware Catalog
-            </h1>
-            <p className="mt-1 text-xs text-slate-600">
-              Fetched from the Teammate <strong>Inventory Service</strong> via API Gateway
-              with Next.js ISR (<code>revalidate = 60</code>).
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-emerald-600 px-3 py-1 font-bold text-white">
-              ISR (60s)
-            </span>
-            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600">
-              Source: <code>{source}</code> • <code>{generatedAt.slice(11, 19)}Z</code>
-            </span>
-          </div>
-        </div>
+      <div className="rounded-2xl border border-slate-200/90 bg-white/95 px-6 py-5 shadow-sm backdrop-blur">
+        <h1 className="text-2xl font-black tracking-tight text-slate-900">
+          SHEHAB STORE Catalog
+        </h1>
+        <p className="mt-1 text-xs text-slate-600">
+          Explore our latest laptops, studio headphones, 4K monitors, and desktop
+          essentials with express delivery in Egypt &amp; the United States.
+        </p>
       </div>
 
       <Suspense
         fallback={
-          <div className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500">
-            Loading store catalog...
+          <div className="rounded-2xl bg-white/90 p-10 text-center text-sm text-slate-500">
+            Loading catalog...
           </div>
         }
       >

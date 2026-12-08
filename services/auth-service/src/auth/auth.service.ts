@@ -1,17 +1,41 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
+  NotFoundException,
   OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
-import { Model } from 'mongoose';
+import { isValidObjectId, Model } from 'mongoose';
 import { LoginDto } from './dto/login.dto';
+import { CreateUserDto, UpdateUserAccessDto } from './dto/manage-user.dto';
 import { RegisterDto } from './dto/register.dto';
-import { User, UserDocument } from './schemas/user.schema';
+import {
+  ALL_PERMISSIONS,
+  User,
+  UserDocument,
+  UserRole,
+} from './schemas/user.schema';
+
+export function defaultPermissionsForRole(role: UserRole): string[] {
+  switch (role) {
+    case 'admin':
+      return [...ALL_PERMISSIONS];
+    case 'delivery':
+      return ['update_delivery', 'view_orders'];
+    case 'customer_service':
+      return ['support_tickets', 'manage_orders', 'view_orders'];
+    case 'staff':
+      return ['manage_orders', 'view_orders'];
+    case 'customer':
+    default:
+      return ['shop', 'track_orders'];
+  }
+}
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -27,23 +51,41 @@ export class AuthService implements OnModuleInit {
   }
 
   private async seedDemoUsers() {
-    const demoAccounts = [
+    const demoAccounts: Array<{
+      fullName: string;
+      email: string;
+      password: string;
+      role: UserRole;
+    }> = [
       {
         fullName: 'Demo Customer',
         email: 'customer@novacart.dev',
         password: 'Customer123!',
-        role: 'customer' as const,
+        role: 'customer',
       },
       {
-        fullName: 'Operations Admin',
+        fullName: 'Store Administrator',
         email: 'admin@novacart.dev',
         password: 'Admin123!',
-        role: 'admin' as const,
+        role: 'admin',
+      },
+      {
+        fullName: 'Express Delivery Driver',
+        email: 'delivery@novacart.dev',
+        password: 'Delivery123!',
+        role: 'delivery',
+      },
+      {
+        fullName: 'Customer Care Specialist',
+        email: 'support@novacart.dev',
+        password: 'Support123!',
+        role: 'customer_service',
       },
     ];
 
     for (const acc of demoAccounts) {
-      const exists = await this.userModel.findOne({ email: acc.email }).lean();
+      const defaults = defaultPermissionsForRole(acc.role);
+      const exists = await this.userModel.findOne({ email: acc.email });
       if (!exists) {
         const passwordHash = await bcrypt.hash(acc.password, 10);
         await this.userModel.create({
@@ -51,8 +93,12 @@ export class AuthService implements OnModuleInit {
           email: acc.email,
           passwordHash,
           role: acc.role,
+          permissions: defaults,
         });
         this.logger.log(`Seeded demo account: ${acc.email} (${acc.role})`);
+      } else if (!exists.permissions || exists.permissions.length === 0) {
+        exists.permissions = defaults;
+        await exists.save();
       }
     }
   }
@@ -64,12 +110,14 @@ export class AuthService implements OnModuleInit {
       throw new ConflictException('Email is already registered');
     }
 
+    const role: UserRole = 'customer';
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const created = await this.userModel.create({
       fullName: dto.fullName.trim(),
       email,
       passwordHash,
-      role: dto.role || 'customer',
+      role,
+      permissions: defaultPermissionsForRole(role),
     });
 
     const user = this.sanitizeUser(created);
@@ -99,12 +147,73 @@ export class AuthService implements OnModuleInit {
     if (!userDoc) {
       throw new UnauthorizedException('User no longer exists');
     }
-    return {
-      id: userDoc._id.toString(),
-      fullName: userDoc.fullName,
-      email: userDoc.email,
-      role: userDoc.role,
-    };
+    return this.sanitizeUser(userDoc);
+  }
+
+  async listUsers() {
+    const docs = await this.userModel.find().sort({ createdAt: -1 }).lean();
+    return docs.map((d) => this.sanitizeUser(d));
+  }
+
+  async createUserByAdmin(dto: CreateUserDto) {
+    const email = dto.email.toLowerCase().trim();
+    const existing = await this.userModel.findOne({ email }).lean();
+    if (existing) {
+      throw new ConflictException('Email is already registered');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const permissions =
+      dto.permissions && dto.permissions.length > 0
+        ? dto.permissions
+        : defaultPermissionsForRole(dto.role);
+
+    const created = await this.userModel.create({
+      fullName: dto.fullName.trim(),
+      email,
+      passwordHash,
+      role: dto.role,
+      permissions,
+    });
+
+    return this.sanitizeUser(created);
+  }
+
+  async updateUserAccess(targetId: string, dto: UpdateUserAccessDto) {
+    if (!isValidObjectId(targetId)) {
+      throw new BadRequestException('Invalid user id');
+    }
+    const userDoc = await this.userModel.findById(targetId);
+    if (!userDoc) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (dto.role) {
+      userDoc.role = dto.role;
+      if (!dto.permissions) {
+        userDoc.permissions = defaultPermissionsForRole(dto.role);
+      }
+    }
+    if (dto.permissions) {
+      userDoc.permissions = Array.from(new Set(dto.permissions));
+    }
+
+    await userDoc.save();
+    return this.sanitizeUser(userDoc);
+  }
+
+  async deleteUserByAdmin(currentUserId: string, targetId: string) {
+    if (!isValidObjectId(targetId)) {
+      throw new BadRequestException('Invalid user id');
+    }
+    if (currentUserId === targetId) {
+      throw new BadRequestException('Cannot delete your own active admin account');
+    }
+    const deleted = await this.userModel.findByIdAndDelete(targetId).lean();
+    if (!deleted) {
+      throw new NotFoundException('User not found');
+    }
+    return { deleted: true, id: targetId };
   }
 
   async verifyToken(token: string) {
@@ -114,12 +223,23 @@ export class AuthService implements OnModuleInit {
     return { valid: true, payload };
   }
 
-  private sanitizeUser(user: UserDocument) {
+  private sanitizeUser(user: {
+    _id: unknown;
+    fullName: string;
+    email: string;
+    role: UserRole;
+    permissions?: string[];
+  }) {
+    const perms =
+      user.permissions && user.permissions.length > 0
+        ? user.permissions
+        : defaultPermissionsForRole(user.role);
     return {
-      id: user._id.toString(),
+      id: String(user._id),
       fullName: user.fullName,
       email: user.email,
       role: user.role,
+      permissions: perms,
     };
   }
 
@@ -128,6 +248,7 @@ export class AuthService implements OnModuleInit {
     fullName: string;
     email: string;
     role: string;
+    permissions: string[];
   }) {
     return this.jwtService.signAsync(
       {
@@ -135,6 +256,7 @@ export class AuthService implements OnModuleInit {
         email: user.email,
         fullName: user.fullName,
         role: user.role,
+        permissions: user.permissions,
       },
       {
         secret: process.env.JWT_SECRET || 'novacart_dev_jwt_secret_2026',

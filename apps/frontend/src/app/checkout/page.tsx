@@ -1,23 +1,53 @@
 'use client';
 
-import { Lock, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react';
+import {
+  Crosshair,
+  Lock,
+  MapPin,
+  ShieldCheck,
+  ShoppingBag,
+  Trash2,
+  Truck,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { CartItem, getAuthToken, getCart, saveCart } from '@/lib/client-auth';
 import { API_GATEWAY_URL, getProductVisual } from '@/lib/config';
+import {
+  COUNTRY_PRESETS,
+  detectCountryViaGPS,
+  inferInitialLocation,
+  StoreLocation,
+} from '@/lib/location';
 
 export default function CheckoutPage() {
   const router = useRouter();
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [location, setLocation] = useState<StoreLocation>({
+    ...COUNTRY_PRESETS.EG,
+    source: 'timezone',
+  });
   const [shippingAddress, setShippingAddress] = useState(
-    'Building 4, Smart Village Tech Campus, Giza',
+    COUNTRY_PRESETS.EG.defaultAddress,
   );
+  const [gpsBusy, setGpsBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     setCart(getCart());
+    const init = inferInitialLocation();
+    setLocation(init);
+    setShippingAddress(init.defaultAddress);
+
+    const handleLocChange = () => {
+      const updated = inferInitialLocation();
+      setLocation(updated);
+      setShippingAddress(updated.defaultAddress);
+    };
+    window.addEventListener('shehab-location-changed', handleLocChange);
+    return () => window.removeEventListener('shehab-location-changed', handleLocChange);
   }, []);
 
   const updateQty = (sku: string, delta: number) => {
@@ -28,6 +58,23 @@ export default function CheckoutPage() {
       .filter((item) => item.quantity > 0);
     setCart(next);
     saveCart(next);
+  };
+
+  const handleUseGps = async () => {
+    setGpsBusy(true);
+    try {
+      const detected = await detectCountryViaGPS();
+      setLocation(detected);
+      setShippingAddress(detected.defaultAddress);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not detect GPS location. You can enter your address manually.',
+      );
+    } finally {
+      setGpsBusy(false);
+    }
   };
 
   const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -44,6 +91,10 @@ export default function CheckoutPage() {
     setLoading(true);
     setError('');
     try {
+      const formattedAddress = shippingAddress.includes(location.name)
+        ? shippingAddress
+        : `${shippingAddress} (${location.name})`;
+
       const res = await fetch(`${API_GATEWAY_URL}/orders`, {
         method: 'POST',
         headers: {
@@ -52,7 +103,7 @@ export default function CheckoutPage() {
         },
         body: JSON.stringify({
           items: cart.map((i) => ({ sku: i.sku, quantity: i.quantity })),
-          shippingAddress,
+          shippingAddress: formattedAddress,
         }),
       });
 
@@ -74,23 +125,27 @@ export default function CheckoutPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">
-            Shopping Bag &amp; Checkout
-          </h1>
-          <p className="mt-1 text-xs text-slate-600">
-            Submitting calls <strong>Orders Service</strong>, reserves stock in{' '}
-            <strong>Inventory Service</strong>, and emits a live WebSocket notification.
-          </p>
+      <div className="rounded-2xl border border-slate-200/90 bg-white/95 px-6 py-5 shadow-sm backdrop-blur">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="text-2xl font-black tracking-tight text-slate-900">
+              Shopping Bag &amp; Checkout
+            </h1>
+            <p className="mt-1 text-xs text-slate-600">
+              Review your items, confirm your delivery country, and complete your order.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800">
+            <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+            <span>
+              {location.flag} Delivering to {location.name}
+            </span>
+          </div>
         </div>
-        <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white">
-          CSR (Client-Side Rendering)
-        </span>
       </div>
 
       {cart.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+        <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-12 text-center shadow-sm">
           <ShoppingBag className="mx-auto h-12 w-12 text-slate-300" />
           <h2 className="mt-3 text-lg font-bold text-slate-900">
             Your SHEHAB STORE bag is empty
@@ -108,7 +163,7 @@ export default function CheckoutPage() {
       ) : (
         <form onSubmit={handlePlaceOrder} className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-8">
-            <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm">
               {cart.map((item) => {
                 const visual = getProductVisual(item.sku, item.price);
                 return (
@@ -137,8 +192,8 @@ export default function CheckoutPage() {
                         <div className="mt-0.5 text-xs font-semibold text-emerald-700">
                           In Stock • Express Dispatch
                         </div>
-                        <div className="mt-1 font-mono text-[11px] text-slate-500">
-                          SKU: {item.sku} • ${item.price}.00 each
+                        <div className="mt-1 text-[11px] text-slate-500">
+                          ${item.price}.00 each
                         </div>
 
                         <div className="mt-3 flex items-center gap-3">
@@ -185,16 +240,27 @@ export default function CheckoutPage() {
           </div>
 
           <div className="lg:col-span-4">
-            <div className="sticky top-24 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="sticky top-24 space-y-4 rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm">
               <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
                 <Truck className="h-4 w-4 shrink-0" />
-                <span>Complimentary express shipping applied.</span>
+                <span>Complimentary express shipping to {location.name}.</span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
-                  Shipping Address
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+                    Shipping Address
+                  </label>
+                  <button
+                    type="button"
+                    disabled={gpsBusy}
+                    onClick={handleUseGps}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
+                  >
+                    <Crosshair className="h-3 w-3" />
+                    <span>{gpsBusy ? 'Locating...' : 'Use GPS'}</span>
+                  </button>
+                </div>
                 <input
                   type="text"
                   required
@@ -211,7 +277,7 @@ export default function CheckoutPage() {
                   <span>${total.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Shipping</span>
+                  <span>Express Shipping ({location.code})</span>
                   <span className="font-semibold text-emerald-700">FREE</span>
                 </div>
                 <div className="flex justify-between border-t border-slate-100 pt-2.5 text-lg font-black text-slate-900">
@@ -232,17 +298,17 @@ export default function CheckoutPage() {
                 className="store-btn-accent flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold shadow-sm disabled:opacity-50"
               >
                 <ShoppingBag className="h-4 w-4" />
-                <span>{loading ? 'Reserving Stock & Placing Order...' : 'Complete Order'}</span>
+                <span>{loading ? 'Processing Order...' : 'Complete Order'}</span>
               </button>
 
               <div className="space-y-1 pt-1 text-[11px] text-slate-500">
                 <div className="flex items-center gap-1.5">
                   <Lock className="h-3 w-3" />
-                  <span>Protected by API Gateway JWT Guard</span>
+                  <span>256-bit Encrypted Checkout</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="h-3 w-3" />
-                  <span>Atomic stock reservation on Inventory Service</span>
+                  <span>Instant order tracking upon confirmation</span>
                 </div>
               </div>
             </div>

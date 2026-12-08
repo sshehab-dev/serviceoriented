@@ -31,38 +31,31 @@ async function fetchServerOrders(token: string): Promise<{
     }
     return { orders: (body?.data || []) as OrderRecord[] };
   } catch {
-    return { orders: [], error: 'Orders Service via API Gateway is currently unreachable' };
+    return { orders: [], error: 'Unable to load orders right now. Please try again.' };
   }
 }
 
 export default async function OrdersPage() {
   const cookieStore = await cookies();
   const token = cookieStore.get('novacart_token')?.value;
-  const renderedAt = new Date().toISOString();
 
   if (!token) {
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900">Your Orders</h1>
-            <p className="mt-1 text-xs text-slate-600">
-              Server-rendered at: <code>{renderedAt}</code>
-            </p>
-          </div>
-          <span className="rounded-full bg-sky-600 px-3 py-1 text-xs font-bold text-white">
-            SSR (force-dynamic)
-          </span>
+        <div className="rounded-2xl border border-slate-200/90 bg-white/95 px-6 py-5 shadow-sm backdrop-blur">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">Your Orders</h1>
+          <p className="mt-1 text-xs text-slate-600">
+            View past purchases, shipment details, and live delivery status.
+          </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+        <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-12 text-center shadow-sm">
           <PackageCheck className="mx-auto h-12 w-12 text-slate-300" />
           <h2 className="mt-3 text-lg font-bold text-slate-900">
             Sign in to view your SHEHAB STORE orders
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            This SSR page reads your <code>novacart_token</code> HTTP cookie on the server on
-            every request.
+            Access your purchase history and real-time shipment tracking.
           </p>
           <Link
             href="/login"
@@ -79,17 +72,11 @@ export default async function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">Your Orders</h1>
-          <p className="mt-1 text-xs text-slate-600">
-            Fetched live on the server from <strong>Orders Service</strong> with{' '}
-            <code>cache: &apos;no-store&apos;</code> • Rendered: <code>{renderedAt.slice(11, 19)}Z</code>
-          </p>
-        </div>
-        <span className="rounded-full bg-sky-600 px-3 py-1 text-xs font-bold text-white">
-          SSR (Server-Side Rendering)
-        </span>
+      <div className="rounded-2xl border border-slate-200/90 bg-white/95 px-6 py-5 shadow-sm backdrop-blur">
+        <h1 className="text-2xl font-black tracking-tight text-slate-900">Your Orders</h1>
+        <p className="mt-1 text-xs text-slate-600">
+          Review your order history and jump straight into live shipment tracking.
+        </p>
       </div>
 
       {error && (
@@ -99,7 +86,7 @@ export default async function OrdersPage() {
       )}
 
       {orders.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+        <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-12 text-center shadow-sm">
           <p className="text-sm text-slate-600">You have not placed any orders yet.</p>
           <Link
             href="/catalog"
@@ -113,9 +100,9 @@ export default async function OrdersPage() {
           {orders.map((order) => (
             <div
               key={order._id}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+              className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm backdrop-blur"
             >
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 bg-slate-50 px-6 py-3.5 text-xs text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/90 px-6 py-3.5 text-xs text-slate-600">
                 <div className="flex flex-wrap items-center gap-6">
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -204,7 +191,7 @@ export default async function OrdersPage() {
                     className="store-btn-primary inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-bold shadow-sm"
                   >
                     <Radio className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Track Live (WS)</span>
+                    <span>Track Shipment</span>
                   </Link>
                 </div>
               </div>

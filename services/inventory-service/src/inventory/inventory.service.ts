@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -7,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { CreateProductDto, UpdateProductDto } from './dto/product.dto';
 import { AdjustStockBatchDto } from './dto/stock-adjustment.dto';
 import { Product, ProductDocument } from './schemas/product.schema';
 
@@ -102,6 +104,49 @@ export class InventoryService implements OnModuleInit {
       throw new NotFoundException(`Product ${idOrSku} not found in inventory`);
     }
     return product;
+  }
+
+  async createProduct(dto: CreateProductDto) {
+    const sku = dto.sku.trim().toUpperCase();
+    const existing = await this.productModel.findOne({ sku }).lean();
+    if (existing) {
+      throw new ConflictException(`Product with SKU ${sku} already exists`);
+    }
+
+    const created = await this.productModel.create({
+      sku,
+      name: dto.name.trim(),
+      category: dto.category.trim(),
+      price: dto.price,
+      stock: dto.stock,
+      description: dto.description.trim(),
+      rating: dto.rating ?? 4.8,
+      imageUrl: dto.imageUrl?.trim() || undefined,
+    });
+    return created.toObject();
+  }
+
+  async updateProduct(idOrSku: string, dto: UpdateProductDto) {
+    const isObjectId = /^[0-9a-fA-F]{24}$/.test(idOrSku);
+    const filter = isObjectId ? { _id: idOrSku } : { sku: idOrSku };
+    const updated = await this.productModel
+      .findOneAndUpdate(filter, { $set: dto }, { new: true })
+      .lean();
+
+    if (!updated) {
+      throw new NotFoundException(`Product ${idOrSku} not found`);
+    }
+    return updated;
+  }
+
+  async deleteProduct(idOrSku: string) {
+    const isObjectId = /^[0-9a-fA-F]{24}$/.test(idOrSku);
+    const filter = isObjectId ? { _id: idOrSku } : { sku: idOrSku };
+    const deleted = await this.productModel.findOneAndDelete(filter).lean();
+    if (!deleted) {
+      throw new NotFoundException(`Product ${idOrSku} not found`);
+    }
+    return { deleted: true, sku: deleted.sku };
   }
 
   async reserveStock(dto: AdjustStockBatchDto) {

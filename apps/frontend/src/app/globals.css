@@ -3,24 +3,81 @@
 @tailwind utilities;
 
 body {
-  background-color: #F4F6F9;
-  color: #0F172A;
+  background-color: #f4f7fb;
+  color: #0f172a;
 }
 
 .store-btn-primary {
-  background-color: #0F172A;
-  color: #FFFFFF;
+  background-color: #0f172a;
+  color: #ffffff;
 }
 
 .store-btn-primary:hover:not(:disabled) {
-  background-color: #1E293B;
+  background-color: #1e293b;
 }
 
 .store-btn-accent {
   background-color: #059669;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .store-btn-accent:hover:not(:disabled) {
   background-color: #047857;
+}
+
+@keyframes floatAuroraA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(60px, 40px, 0) scale(1.12);
+  }
+}
+
+@keyframes floatAuroraB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-70px, 55px, 0) scale(1.15);
+  }
+}
+
+@keyframes floatAuroraC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(40px, -50px, 0) scale(1.08);
+  }
+}
+
+@keyframes gridDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 48px 48px;
+  }
+}
+
+.animate-aurora-a {
+  animation: floatAuroraA 16s ease-in-out infinite;
+}
+
+.animate-aurora-b {
+  animation: floatAuroraB 20s ease-in-out infinite;
+}
+
+.animate-aurora-c {
+  animation: floatAuroraC 24s ease-in-out infinite;
+}
+
+.animate-grid-drift {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  animation: gridDrift 28s linear infinite;
 }

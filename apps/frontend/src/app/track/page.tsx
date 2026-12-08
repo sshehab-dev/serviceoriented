@@ -51,8 +51,7 @@ function TrackContent() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState(initialOrderId);
   const [activeOrder, setActiveOrder] = useState<OrderRecord | null>(null);
-  const [wsConnected, setWsConnected] = useState(false);
-  const [socketId, setSocketId] = useState<string>('');
+  const [liveReady, setLiveReady] = useState(false);
   const [liveEvents, setLiveEvents] = useState<LiveEvent[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -71,7 +70,7 @@ function TrackContent() {
           }
         }
       } catch {
-        setError('Could not load orders from API Gateway');
+        setError('Unable to load your orders right now.');
       }
     },
     [selectedOrderId],
@@ -115,13 +114,12 @@ function TrackContent() {
     });
 
     socket.on('connect', () => {
-      setWsConnected(true);
-      setSocketId(socket.id || '');
+      setLiveReady(true);
       socket.emit('subscribeOrder', { orderId: selectedOrderId });
     });
 
     socket.on('disconnect', () => {
-      setWsConnected(false);
+      setLiveReady(false);
     });
 
     socket.on('order:update', (event: LiveEvent) => {
@@ -176,14 +174,13 @@ function TrackContent() {
 
   if (!token) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+      <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-12 text-center shadow-sm">
         <Package className="mx-auto h-12 w-12 text-slate-300" />
         <h2 className="mt-3 text-lg font-bold text-slate-900">
-          Sign in to use Live WebSocket Tracking
+          Sign in to track your delivery
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Log in with the Demo Customer account and place an order to watch live Socket.IO
-          telemetry events.
+          Log in to your account to follow real-time dispatch and courier arrival updates.
         </p>
         <Link
           href="/login"
@@ -199,38 +196,30 @@ function TrackContent() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+      <div className="rounded-2xl border border-slate-200/90 bg-white/95 px-6 py-5 shadow-sm backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-black tracking-tight text-slate-900">
-              Live Order Tracking &amp; Event Stream
+              Live Shipment Tracking
             </h1>
             <p className="mt-1 text-xs text-slate-600">
-              Subscribed to Socket.IO room <code>order:{selectedOrderId || '...'}</code> on{' '}
-              <strong>Notifications Service</strong>.
+              Monitor your package progress automatically without refreshing the page.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white">
-              CSR + WebSockets
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                wsConnected
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-slate-200 text-slate-700'
-              }`}
-            >
-              <Radio className="h-3.5 w-3.5" />
-              {wsConnected
-                ? `WebSocket Connected (${socketId})`
-                : 'Connecting to Socket.IO...'}
-            </span>
-          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+              liveReady
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-200 text-slate-700'
+            }`}
+          >
+            <Radio className="h-3.5 w-3.5" />
+            {liveReady ? 'Live Tracking Active' : 'Connecting...'}
+          </span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
           <label className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Select Order:
@@ -273,7 +262,7 @@ function TrackContent() {
               className="store-btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shadow-sm disabled:opacity-40"
             >
               <FastForward className="h-3.5 w-3.5" />
-              <span>Advance Order Status (Live WS Push)</span>
+              <span>Simulate Next Step</span>
             </button>
             <button
               type="button"
@@ -287,7 +276,7 @@ function TrackContent() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40"
             >
               <XCircle className="h-3.5 w-3.5" />
-              <span>Cancel &amp; Release Stock</span>
+              <span>Cancel Order</span>
             </button>
           </div>
         )}
@@ -302,7 +291,7 @@ function TrackContent() {
       {activeOrder && (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-5 lg:col-span-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                 <div>
                   <div className="font-mono text-lg font-black text-slate-900">
@@ -388,7 +377,7 @@ function TrackContent() {
 
               <div className="mt-6 border-t border-slate-100 pt-4">
                 <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                  Persisted Order Timeline (novacart_orders)
+                  Shipment Activity Timeline
                 </h3>
                 <ul className="mt-3 space-y-2">
                   {activeOrder.timeline.map((entry, idx) => (
@@ -410,19 +399,18 @@ function TrackContent() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
             <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
               <Radio className="h-4 w-4 text-emerald-600" />
-              <span>Real-Time WebSocket Feed</span>
+              <span>Live Status Feed</span>
             </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Incoming <code>order:update</code> events received live over Socket.IO.
+              Instant notifications appear here as your package moves.
             </p>
             <div className="mt-4 space-y-2.5">
               {liveEvents.length === 0 ? (
                 <p className="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">
-                  Listening for live events... Click &ldquo;Advance Order Status&rdquo; to
-                  push a WebSocket event.
+                  Waiting for new shipment updates...
                 </p>
               ) : (
                 liveEvents.map((ev, idx) => (
@@ -431,7 +419,7 @@ function TrackContent() {
                     className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs"
                   >
                     <div className="flex items-center justify-between font-bold text-emerald-900">
-                      <span>{ev.eventType}</span>
+                      <span>{ev.title}</span>
                       <span>{ev.status}</span>
                     </div>
                     <div className="mt-1 text-emerald-800">{ev.message}</div>

@@ -47,7 +47,7 @@ export class OrdersController {
 
   @Get('stats')
   @UseGuards(RolesGuard)
-  @Roles('admin', 'staff')
+  @Roles('admin', 'staff', 'delivery', 'customer_service')
   getStats() {
     return this.ordersService.getStats();
   }
@@ -59,7 +59,7 @@ export class OrdersController {
 
   @Patch(':id/status')
   @UseGuards(RolesGuard)
-  @Roles('admin', 'staff')
+  @Roles('admin', 'staff', 'delivery', 'customer_service')
   updateStatus(
     @Param('id', ParseObjectIdPipe) id: string,
     @Body() dto: UpdateOrderStatusDto,

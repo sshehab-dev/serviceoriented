@@ -2,12 +2,17 @@
 
 import {
   Bell,
+  ChevronDown,
+  Crosshair,
+  Headphones,
   Hexagon,
   LogIn,
   LogOut,
+  MapPin,
   Search,
+  Shield,
   ShoppingBag,
-  Wifi,
+  Truck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -21,6 +26,14 @@ import {
   getCart,
 } from '@/lib/client-auth';
 import { API_GATEWAY_URL, WS_URL } from '@/lib/config';
+import {
+  COUNTRY_PRESETS,
+  CountryCode,
+  detectCountryViaGPS,
+  inferInitialLocation,
+  saveStoreLocation,
+  StoreLocation,
+} from '@/lib/location';
 
 interface LiveNotification {
   id?: string;
@@ -31,8 +44,6 @@ interface LiveNotification {
   message: string;
   status: string;
   read?: boolean;
-  timestamp?: string;
-  createdAt?: string;
 }
 
 export function Navbar() {
@@ -42,9 +53,16 @@ export function Navbar() {
   const [cartCount, setCartCount] = useState(0);
   const [notifications, setNotifications] = useState<LiveNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [wsConnected, setWsConnected] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const [location, setLocation] = useState<StoreLocation>({
+    ...COUNTRY_PRESETS.EG,
+    source: 'timezone',
+  });
+  const [locationMenuOpen, setLocationMenuOpen] = useState(false);
+  const [gpsBusy, setGpsBusy] = useState(false);
+  const [gpsMessage, setGpsMessage] = useState('');
 
   const syncLocalState = () => {
     setUser(getAuthUser());
@@ -54,11 +72,16 @@ export function Navbar() {
 
   useEffect(() => {
     syncLocalState();
+    setLocation(inferInitialLocation());
+
+    const syncLocation = () => setLocation(inferInitialLocation());
     window.addEventListener('novacart-auth-changed', syncLocalState);
     window.addEventListener('novacart-cart-changed', syncLocalState);
+    window.addEventListener('shehab-location-changed', syncLocation);
     return () => {
       window.removeEventListener('novacart-auth-changed', syncLocalState);
       window.removeEventListener('novacart-cart-changed', syncLocalState);
+      window.removeEventListener('shehab-location-changed', syncLocation);
     };
   }, []);
 
@@ -67,7 +90,6 @@ export function Navbar() {
     if (!token) {
       setNotifications([]);
       setUnreadCount(0);
-      setWsConnected(false);
       return;
     }
 
@@ -87,8 +109,6 @@ export function Navbar() {
       transports: ['websocket', 'polling'],
     });
 
-    socket.on('connect', () => setWsConnected(true));
-    socket.on('disconnect', () => setWsConnected(false));
     socket.on('notification:new', (event: LiveNotification) => {
       setNotifications((prev) => [event, ...prev].slice(0, 15));
       setUnreadCount((prev) => prev + 1);
@@ -116,33 +136,64 @@ export function Navbar() {
     router.push(q ? `/catalog?q=${encodeURIComponent(q)}` : '/catalog');
   };
 
+  const handleDetectGps = async () => {
+    setGpsBusy(true);
+    setGpsMessage('');
+    try {
+      const detected = await detectCountryViaGPS();
+      setLocation(detected);
+      setGpsMessage(`Detected ${detected.name} via GPS`);
+      setTimeout(() => setLocationMenuOpen(false), 900);
+    } catch (err) {
+      setGpsMessage(
+        err instanceof Error
+          ? err.message
+          : 'GPS unavailable. Please choose Egypt or United States.',
+      );
+    } finally {
+      setGpsBusy(false);
+    }
+  };
+
+  const selectCountryManually = (code: CountryCode) => {
+    const next: StoreLocation = { ...COUNTRY_PRESETS[code], source: 'manual' };
+    saveStoreLocation(next);
+    setLocation(next);
+    setGpsMessage('');
+    setLocationMenuOpen(false);
+  };
+
   const navLinks = [
-    { href: '/catalog', label: 'Store', badge: 'ISR' },
-    { href: '/orders', label: 'Orders', badge: 'SSR' },
-    { href: '/track', label: 'Live Track', badge: 'CSR+WS' },
-    { href: '/about', label: 'Architecture', badge: 'SSG' },
+    { href: '/catalog', label: 'Catalog' },
+    { href: '/orders', label: 'Orders' },
+    { href: '/track', label: 'Track Order' },
+    { href: '/about', label: 'About Us' },
   ];
 
+  const rolePortal =
+    user?.role === 'admin'
+      ? { href: '/admin', label: 'Admin Dashboard', icon: Shield }
+      : user?.role === 'delivery'
+        ? { href: '/delivery', label: 'Delivery Portal', icon: Truck }
+        : user?.role === 'customer_service'
+          ? { href: '/support', label: 'Support Desk', icon: Headphones }
+          : null;
+
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-        {/* Original Geometric Brand Mark */}
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-lg">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        {/* Brand + Main Nav */}
+        <div className="flex items-center gap-5">
           <Link href="/" className="group flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 to-emerald-700 text-white shadow-sm transition group-hover:scale-105">
               <Hexagon className="h-5 w-5 stroke-[2.2]" />
             </span>
             <div className="leading-none">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base font-black tracking-tight text-slate-900 sm:text-lg">
-                  SHEHAB STORE
-                </span>
-                <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                  SOA
-                </span>
+              <div className="text-base font-black tracking-tight text-slate-900 sm:text-lg">
+                SHEHAB STORE
               </div>
               <span className="text-[10px] font-medium tracking-wide text-slate-500">
-                Curated Hardware &amp; Microservices
+                Premium Tech Flagship
               </span>
             </div>
           </Link>
@@ -154,32 +205,36 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold transition ${
+                  className={`rounded-xl px-3 py-1.5 text-sm font-semibold transition ${
                     active
                       ? 'bg-slate-900 text-white'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  <span>{link.label}</span>
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
-                      active
-                        ? 'bg-emerald-500/20 text-emerald-300'
-                        : 'bg-slate-200/80 text-slate-600'
-                    }`}
-                  >
-                    {link.badge}
-                  </span>
+                  {link.label}
                 </Link>
               );
             })}
+            {rolePortal && (
+              <Link
+                href={rolePortal.href}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-bold transition ${
+                  pathname?.startsWith(rolePortal.href)
+                    ? 'bg-emerald-700 text-white'
+                    : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                }`}
+              >
+                <rolePortal.icon className="h-3.5 w-3.5" />
+                <span>{rolePortal.label}</span>
+              </Link>
+            )}
           </nav>
         </div>
 
-        {/* Clean Modern Search Pill */}
+        {/* Search Input */}
         <form
           onSubmit={handleSearch}
-          className="order-last flex w-full flex-1 items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/15 md:order-none md:max-w-sm"
+          className="order-last flex w-full flex-1 items-center rounded-xl border border-slate-200 bg-white/90 px-3 py-1.5 shadow-sm focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/15 md:order-none md:max-w-xs lg:max-w-sm"
         >
           <Search className="mr-2 h-4 w-4 shrink-0 text-slate-400" />
           <input
@@ -197,26 +252,82 @@ export function Navbar() {
           </button>
         </form>
 
-        {/* Right Status + Bell + Bag + Auth */}
-        <div className="flex items-center gap-2.5">
-          {user && (
-            <span
-              title="WebSocket connection to Notifications Service"
-              className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold xl:inline-flex ${
-                wsConnected
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-amber-50 text-amber-700'
-              }`}
+        {/* Right Controls: GPS Location + Bag + Bell + Account */}
+        <div className="flex items-center gap-2">
+          {/* GPS Country Selector */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setLocationMenuOpen((o) => !o)}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 shadow-sm transition hover:border-emerald-400"
+              title="Delivery country via GPS"
             >
-              <Wifi className="h-3.5 w-3.5" />
-              {wsConnected ? 'WS Live' : 'WS Connecting'}
-            </span>
-          )}
+              <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="text-sm leading-none">{location.flag}</span>
+              <span className="hidden sm:inline">{location.name}</span>
+              <ChevronDown className="h-3 w-3 text-slate-400" />
+            </button>
+
+            {locationMenuOpen && (
+              <div className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Delivery Country
+                </div>
+                <p className="mt-1 text-xs text-slate-600">
+                  Current: <strong>{location.flag} {location.name}</strong>{' '}
+                  <span className="text-slate-400">
+                    ({location.source === 'gps' ? 'GPS verified' : location.source})
+                  </span>
+                </p>
+
+                <button
+                  type="button"
+                  disabled={gpsBusy}
+                  onClick={handleDetectGps}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  <Crosshair className="h-3.5 w-3.5" />
+                  <span>{gpsBusy ? 'Detecting GPS...' : 'Detect Country via GPS'}</span>
+                </button>
+
+                {gpsMessage && (
+                  <p className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] font-medium text-slate-700">
+                    {gpsMessage}
+                  </p>
+                )}
+
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => selectCountryManually('EG')}
+                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      location.code === 'EG'
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    🇪🇬 Egypt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectCountryManually('US')}
+                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      location.code === 'US'
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    🇺🇸 United States
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Bag */}
           <Link
             href="/checkout"
-            className="relative flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+            className="relative flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
           >
             <ShoppingBag className="h-4 w-4 text-emerald-700" />
             <span className="hidden sm:inline">Bag</span>
@@ -232,7 +343,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => setDropdownOpen((o) => !o)}
                 className="relative flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 shadow-sm hover:bg-slate-50"
-                aria-label="Notifications"
+                aria-label="Order Updates"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
@@ -246,7 +357,7 @@ export function Navbar() {
                 <div className="absolute right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl">
                   <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2">
                     <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                      Real-Time Alerts
+                      Order Updates
                     </span>
                     <button
                       type="button"
@@ -259,7 +370,7 @@ export function Navbar() {
                   <div className="max-h-64 space-y-2 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <p className="py-4 text-center text-xs text-slate-500">
-                        No alerts yet. Place or update an order!
+                        No order updates yet.
                       </p>
                     ) : (
                       notifications.map((n, idx) => (
@@ -310,8 +421,8 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Compact Navigation Row */}
-      <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-1.5 lg:hidden">
+      {/* Mobile Navigation */}
+      <div className="border-t border-slate-100 bg-white/80 px-4 py-1.5 lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto text-xs">
           {navLinks.map((link) => {
             const active = pathname?.startsWith(link.href);
@@ -320,13 +431,21 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={`shrink-0 rounded-lg px-2.5 py-1 font-semibold ${
-                  active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200/70'
+                  active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 {link.label}
               </Link>
             );
           })}
+          {rolePortal && (
+            <Link
+              href={rolePortal.href}
+              className="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1 font-bold text-emerald-800"
+            >
+              {rolePortal.label}
+            </Link>
+          )}
         </div>
       </div>
     </header>

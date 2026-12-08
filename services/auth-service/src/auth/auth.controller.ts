@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  Param,
+  Patch,
   Post,
   Req,
   UnauthorizedException,
@@ -9,8 +12,11 @@ import {
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { CreateUserDto, UpdateUserAccessDto } from './dto/manage-user.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { Roles } from './guards/roles.decorator';
+import { RolesGuard } from './guards/roles.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -32,8 +38,42 @@ export class AuthController {
     return this.authService.getProfile(req.user.sub);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Get('users')
+  listUsers() {
+    return this.authService.listUsers();
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Post('users')
+  createUser(@Body() dto: CreateUserDto) {
+    return this.authService.createUserByAdmin(dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Patch('users/:id/access')
+  updateUserAccess(
+    @Param('id') id: string,
+    @Body() dto: UpdateUserAccessDto,
+  ) {
+    return this.authService.updateUserAccess(id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Delete('users/:id')
+  deleteUser(@Req() req: { user: { sub: string } }, @Param('id') id: string) {
+    return this.authService.deleteUserByAdmin(req.user.sub, id);
+  }
+
   @Post('verify')
-  verify(@Body('token') bodyToken: string, @Req() req: { headers: Record<string, string | undefined> }) {
+  verify(
+    @Body('token') bodyToken: string,
+    @Req() req: { headers: Record<string, string | undefined> },
+  ) {
     const headerToken = req.headers.authorization?.startsWith('Bearer ')
       ? req.headers.authorization.slice(7).trim()
       : undefined;

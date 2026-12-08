@@ -1,5 +1,5 @@
 import { IsEmail, IsIn, IsOptional, IsString, MinLength } from 'class-validator';
-import { UserRole } from '../schemas/user.schema';
+import { USER_ROLES, UserRole } from '../schemas/user.schema';
 
 export class RegisterDto {
   @IsString()
@@ -14,6 +14,6 @@ export class RegisterDto {
   password!: string;
 
   @IsOptional()
-  @IsIn(['customer', 'staff', 'admin'])
+  @IsIn(USER_ROLES)
   role?: UserRole;
 }

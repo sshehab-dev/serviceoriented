@@ -1,7 +1,7 @@
 import {
   ArrowRight,
-  Boxes,
-  Layers,
+  Award,
+  Globe2,
   Radio,
   ShieldCheck,
   Sparkles,
@@ -27,7 +27,7 @@ async function fetchFeaturedProducts(): Promise<ProductItem[]> {
       if (Array.isArray(data) && data.length > 0) return data;
     }
   } catch {
-    // Fallback when building offline
+    // Fallback when offline
   }
   return FALLBACK_PRODUCTS;
 }
@@ -62,52 +62,25 @@ export default async function HomePage() {
     },
   ];
 
-  const renderingCards = [
-    {
-      method: 'ISR (Incremental Static Regeneration)',
-      route: '/catalog',
-      desc: 'Live catalog fetched from Inventory Microservice and revalidated every 60s.',
-      badgeColor: 'bg-emerald-600 text-white',
-    },
-    {
-      method: 'SSR (Server-Side Rendering)',
-      route: '/orders',
-      desc: 'Dynamic per-request Order History authenticated via HTTP cookie JWT.',
-      badgeColor: 'bg-sky-600 text-white',
-    },
-    {
-      method: 'CSR + Real-Time WebSockets',
-      route: '/track',
-      desc: 'Interactive Socket.IO Order Tracker with live push status notifications.',
-      badgeColor: 'bg-indigo-600 text-white',
-    },
-    {
-      method: 'SSG (Static Site Generation)',
-      route: '/about',
-      desc: 'Pre-rendered system topology, SLA, and NestJS service documentation.',
-      badgeColor: 'bg-slate-900 text-white',
-    },
-  ];
-
   return (
     <div className="space-y-10">
-      {/* Split Editorial Hardware Hero (Original Layout) */}
-      <section className="grid overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 text-white shadow-xl lg:grid-cols-12">
+      {/* Flagship Hero */}
+      <section className="grid overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 text-white shadow-2xl lg:grid-cols-12">
         <div className="flex flex-col justify-center space-y-5 p-8 sm:p-12 lg:col-span-7">
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold text-emerald-300">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>SHEHAB STORE • CS425 Microservices Commerce</span>
+            <span>SHEHAB STORE • 2026 Flagship Tech Collection</span>
           </div>
 
           <h1 className="text-3xl font-black tracking-tight sm:text-5xl">
             Precision Hardware.{' '}
-            <span className="text-emerald-400">Real-Time Fulfillment.</span>
+            <span className="text-emerald-400">Delivered Express.</span>
           </h1>
 
           <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Curated laptops, studio acoustics, 4K displays, and desk peripherals powered by
-            isolated NestJS microservices, atomic MongoDB stock locking, and live
-            Socket.IO order telemetry.
+            Discover studio-grade laptops, active noise-cancelling audio, 4K displays, and
+            ergonomic desk setups — shipped fast across Egypt and the United States with
+            live doorstep delivery tracking.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -115,7 +88,7 @@ export default async function HomePage() {
               href="/catalog"
               className="store-btn-accent inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-lg transition"
             >
-              <span>Explore Store</span>
+              <span>Shop Catalog</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
@@ -123,14 +96,7 @@ export default async function HomePage() {
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               <Radio className="h-4 w-4 text-emerald-400" />
-              <span>Live Package Tracker</span>
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-300 hover:underline"
-            >
-              <ShieldCheck className="h-4 w-4" />
-              <span>Demo Customer Sign In</span>
+              <span>Track Your Order</span>
             </Link>
           </div>
         </div>
@@ -145,13 +111,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Clean Department Pills Grid */}
+      {/* Department Showcases */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {categoryShowcases.map((cat) => (
           <Link
             key={cat.category}
             href={`/catalog?category=${encodeURIComponent(cat.category)}`}
-            className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-400 hover:shadow-md"
+            className="group flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm backdrop-blur transition hover:border-emerald-400 hover:shadow-md"
           >
             <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#F7F8FA] p-2">
               <img
@@ -166,31 +132,31 @@ export default async function HomePage() {
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">{cat.subtitle}</p>
               <span className="mt-2 inline-block text-xs font-bold text-emerald-700">
-                Browse →
+                Shop now →
               </span>
             </div>
           </Link>
         ))}
       </section>
 
-      {/* Storefront Guarantees Bar */}
-      <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 text-xs shadow-sm sm:grid-cols-3">
+      {/* Customer Value Props */}
+      <section className="grid gap-4 rounded-2xl border border-slate-200/90 bg-white/95 px-6 py-5 text-xs shadow-sm backdrop-blur sm:grid-cols-3">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
             <Truck className="h-5 w-5" />
           </span>
           <div>
-            <div className="font-bold text-slate-900">Synchronized Stock Locking</div>
-            <div className="text-slate-500">Real-time reservation via Inventory Service</div>
+            <div className="font-bold text-slate-900">Express Delivery</div>
+            <div className="text-slate-500">Same-day dispatch across Egypt &amp; US</div>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-            <Radio className="h-5 w-5" />
+            <Globe2 className="h-5 w-5" />
           </span>
           <div>
-            <div className="font-bold text-slate-900">Instant Socket.IO Telemetry</div>
-            <div className="text-slate-500">Live room events with zero page refresh</div>
+            <div className="font-bold text-slate-900">Regional Hubs</div>
+            <div className="text-slate-500">Auto-detected country availability via GPS</div>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -198,13 +164,13 @@ export default async function HomePage() {
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
-            <div className="font-bold text-slate-900">JWT + RBAC API Gateway</div>
-            <div className="text-slate-500">Guarded downstream endpoints &amp; DTO pipes</div>
+            <div className="font-bold text-slate-900">2-Year Official Warranty</div>
+            <div className="text-slate-500">30-day returns &amp; 24/7 customer care</div>
           </div>
         </div>
       </section>
 
-      {/* Featured Products Grid */}
+      {/* Featured Catalog Grid */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -212,14 +178,14 @@ export default async function HomePage() {
               Featured Studio Collection
             </h2>
             <p className="text-xs text-slate-500">
-              Live inventory synchronized directly from the Inventory Microservice
+              Hand-picked flagship devices ready for immediate dispatch
             </p>
           </div>
           <Link
             href="/catalog"
             className="text-sm font-bold text-emerald-700 hover:text-emerald-800 hover:underline"
           >
-            View full catalog →
+            Explore all products →
           </Link>
         </div>
 
@@ -230,65 +196,31 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* CS425 Architecture & Rendering Section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <Layers className="h-5 w-5 text-emerald-700" />
-            <h2 className="text-lg font-bold text-slate-900">
-              CS425 Next.js Rendering &amp; Microservices Architecture
-            </h2>
-          </div>
-          <Link
-            href="/about"
-            className="text-xs font-bold text-emerald-700 hover:underline"
-          >
-            Inspect Architecture (SSG) →
-          </Link>
+      {/* Why Shop With Us Editorial Banner */}
+      <section className="grid gap-6 rounded-3xl border border-slate-200/90 bg-white/95 p-8 shadow-sm backdrop-blur md:grid-cols-3">
+        <div className="space-y-2">
+          <Award className="h-6 w-6 text-emerald-600" />
+          <h3 className="text-base font-bold text-slate-900">Curated Quality</h3>
+          <p className="text-xs leading-relaxed text-slate-600">
+            Every laptop, display, and peripheral is verified for build precision, color
+            fidelity, and long-term durability before joining our catalog.
+          </p>
         </div>
-
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          {renderingCards.map((card) => (
-            <Link
-              key={card.route}
-              href={card.route}
-              className="group rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-emerald-400 hover:bg-white"
-            >
-              <span
-                className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold ${card.badgeColor}`}
-              >
-                {card.route}
-              </span>
-              <div className="mt-2 text-sm font-bold text-slate-900 group-hover:text-emerald-700">
-                {card.method}
-              </div>
-              <p className="mt-1 text-xs text-slate-600">{card.desc}</p>
-            </Link>
-          ))}
+        <div className="space-y-2">
+          <Radio className="h-6 w-6 text-emerald-600" />
+          <h3 className="text-base font-bold text-slate-900">Live Shipment Tracking</h3>
+          <p className="text-xs leading-relaxed text-slate-600">
+            Follow your order step by step from warehouse packing to your courier&apos;s
+            doorstep arrival in real time.
+          </p>
         </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <div className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-            <Boxes className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-            <div className="text-xs">
-              <div className="font-bold text-slate-900">Orders Service (:3002)</div>
-              <div className="text-slate-600">Owns order lifecycle &amp; reserves stock</div>
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-            <Radio className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
-            <div className="text-xs">
-              <div className="font-bold text-slate-900">Notifications + WS (:3003)</div>
-              <div className="text-slate-600">Persists alerts &amp; streams Socket.IO rooms</div>
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-slate-700" />
-            <div className="text-xs">
-              <div className="font-bold text-slate-900">Inventory + Auth (:3004 / :3001)</div>
-              <div className="text-slate-600">Catalog stock sync &amp; shared JWT RBAC</div>
-            </div>
-          </div>
+        <div className="space-y-2">
+          <ShieldCheck className="h-6 w-6 text-emerald-600" />
+          <h3 className="text-base font-bold text-slate-900">Dedicated Care Team</h3>
+          <p className="text-xs leading-relaxed text-slate-600">
+            Need help choosing specs or adjusting a shipment? Our support specialists and
+            delivery coordinators are here to help every day.
+          </p>
         </div>
       </section>
     </div>

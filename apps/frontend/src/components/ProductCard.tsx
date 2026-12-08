@@ -4,15 +4,14 @@ import { AddToCartButton } from '@/components/AddToCartButton';
 import { getProductVisual, ProductItem } from '@/lib/config';
 
 export function ProductCard({ product }: { product: ProductItem }) {
-  const visual = getProductVisual(product.sku, product.price);
+  const visual = getProductVisual(product.sku, product.price, product.imageUrl);
   const discountPct =
     visual.listPrice > product.price
       ? Math.round(((visual.listPrice - product.price) / visual.listPrice) * 100)
       : 0;
 
   return (
-    <div className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-xl">
-      {/* Studio Image Showcase */}
+    <div className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xl">
       <Link
         href={`/catalog/${encodeURIComponent(product.sku)}`}
         className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#F7F8FA] p-6"
@@ -32,7 +31,6 @@ export function ProductCard({ product }: { product: ProductItem }) {
         )}
       </Link>
 
-      {/* Product Body */}
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
           <div className="flex items-center justify-between text-[11px] font-semibold">
@@ -73,7 +71,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
               </div>
               <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-500">
                 <Truck className="h-3 w-3 text-emerald-600" />
-                <span>Next-day dispatch</span>
+                <span>Express shipping</span>
               </div>
             </div>
 
@@ -85,7 +83,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
               }`}
             >
               <ShieldCheck className="h-3 w-3" />
-              {product.stock > 0 ? `${product.stock} left` : 'Sold out'}
+              {product.stock > 0 ? `${product.stock} in stock` : 'Sold out'}
             </span>
           </div>
 

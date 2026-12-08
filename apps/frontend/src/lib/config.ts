@@ -18,6 +18,7 @@ export interface ProductItem {
   stock: number;
   description: string;
   rating: number;
+  imageUrl?: string;
 }
 
 export interface ProductVisual {
@@ -28,6 +29,15 @@ export interface ProductVisual {
   badge: string;
   highlights: string[];
 }
+
+export const PRODUCT_IMAGE_OPTIONS = [
+  { label: 'Pro Laptop Studio', path: '/images/products/laptop.jpg' },
+  { label: 'ANC Studio Headphones', path: '/images/products/headphones.jpg' },
+  { label: '75% Mechanical Keyboard', path: '/images/products/keyboard.jpg' },
+  { label: '27" 4K IPS Monitor', path: '/images/products/monitor.jpg' },
+  { label: 'Wireless Pro Mouse', path: '/images/products/mouse.jpg' },
+  { label: 'Thunderbolt USB-C Dock', path: '/images/products/dock.jpg' },
+];
 
 export const PRODUCT_VISUALS: Record<string, ProductVisual> = {
   'NC-LAPTOP-01': {
@@ -110,20 +120,28 @@ export const PRODUCT_VISUALS: Record<string, ProductVisual> = {
   },
 };
 
-export function getProductVisual(sku: string, fallbackPrice = 199): ProductVisual {
-  return (
-    PRODUCT_VISUALS[sku] || {
-      image: '/images/products/laptop.jpg',
-      brand: 'Shehab Tech',
-      listPrice: Math.round(fallbackPrice * 1.15),
-      reviews: 420,
-      badge: 'Featured',
-      highlights: [
-        'Verified inventory backed by Orders & Inventory microservices',
-        'Real-time WebSocket order tracking from checkout to delivery',
-      ],
-    }
-  );
+export function getProductVisual(
+  sku: string,
+  fallbackPrice = 199,
+  customImageUrl?: string,
+): ProductVisual {
+  const preset = PRODUCT_VISUALS[sku];
+  if (preset) {
+    return customImageUrl ? { ...preset, image: customImageUrl } : preset;
+  }
+
+  return {
+    image: customImageUrl || '/images/products/laptop.jpg',
+    brand: 'SHEHAB Edition',
+    listPrice: Math.round(fallbackPrice * 1.15),
+    reviews: 128,
+    badge: 'New Arrival',
+    highlights: [
+      '2-year international warranty in Egypt & United States',
+      'Express tracked delivery to your doorstep',
+      '30-day hassle-free returns & customer care support',
+    ],
+  };
 }
 
 export const FALLBACK_PRODUCTS: ProductItem[] = [

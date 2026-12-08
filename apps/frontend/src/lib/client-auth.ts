@@ -1,10 +1,18 @@
 'use client';
 
+export type UserRole =
+  | 'customer'
+  | 'staff'
+  | 'admin'
+  | 'delivery'
+  | 'customer_service';
+
 export interface AuthUser {
   id: string;
   fullName: string;
   email: string;
-  role: 'customer' | 'staff' | 'admin';
+  role: UserRole;
+  permissions?: string[];
 }
 
 export interface CartItem {

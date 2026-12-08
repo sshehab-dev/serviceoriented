@@ -58,7 +58,7 @@ export class OrdersService {
         timeline: [
           {
             status: 'PENDING',
-            note: 'Order placed and inventory reserved via teammate Inventory Service',
+            note: 'Order placed and stock reserved for dispatch',
             timestamp: new Date(),
           },
         ],
@@ -82,9 +82,13 @@ export class OrdersService {
     return savedOrder.toObject();
   }
 
+  private isElevatedRole(role: string): boolean {
+    return ['admin', 'staff', 'delivery', 'customer_service'].includes(role);
+  }
+
   async findOrders(user: AuthUser, query: OrderQueryDto) {
     const filter: Record<string, unknown> = {};
-    if (!['admin', 'staff'].includes(user.role)) {
+    if (!this.isElevatedRole(user.role)) {
       filter.userId = user.sub;
     }
     if (query.status) {
@@ -98,7 +102,7 @@ export class OrdersService {
     if (!order) {
       throw new NotFoundException(`Order ${orderId} not found`);
     }
-    if (!['admin', 'staff'].includes(user.role) && order.userId !== user.sub) {
+    if (!this.isElevatedRole(user.role) && order.userId !== user.sub) {
       throw new ForbiddenException('You do not have access to this order');
     }
     return order;
@@ -147,7 +151,7 @@ export class OrdersService {
     if (!order) {
       throw new NotFoundException(`Order ${orderId} not found`);
     }
-    if (!['admin', 'staff'].includes(user.role) && order.userId !== user.sub) {
+    if (!this.isElevatedRole(user.role) && order.userId !== user.sub) {
       throw new ForbiddenException('You do not have access to this order');
     }
     if (order.status === 'CANCELLED' || order.status === 'DELIVERED') {
@@ -168,7 +172,7 @@ export class OrdersService {
     if (!order) {
       throw new NotFoundException(`Order ${orderId} not found`);
     }
-    if (!['admin', 'staff'].includes(user.role) && order.userId !== user.sub) {
+    if (!this.isElevatedRole(user.role) && order.userId !== user.sub) {
       throw new ForbiddenException('You do not have access to cancel this order');
     }
     if (order.status === 'SHIPPED' || order.status === 'DELIVERED') {
@@ -180,7 +184,7 @@ export class OrdersService {
 
     return this.updateStatus(orderId, {
       status: 'CANCELLED',
-      note: 'Order cancelled and reserved stock released back to teammate Inventory Service',
+      note: 'Order cancelled and reserved items returned to inventory',
     });
   }
 

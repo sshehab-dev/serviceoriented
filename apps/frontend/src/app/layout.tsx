@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+import { AnimatedBackground } from '@/components/AnimatedBackground';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SHEHAB STORE | Modern Tech & Live Order Tracking (CS425 SOA)',
+  title: 'SHEHAB STORE | Modern Electronics & Express Delivery',
   description:
-    'SHEHAB STORE — Original CS425 Service-Oriented E-Commerce Platform built with NestJS microservices, MongoDB, WebSockets, and Next.js.',
+    'Shop curated laptops, studio audio, 4K displays, and desk gear at SHEHAB STORE with express delivery and live package tracking in Egypt and the United States.',
 };
 
 export default function RootLayout({
@@ -16,7 +17,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col bg-[#F4F6F9] text-slate-900 antialiased">
+      <body className="relative flex min-h-screen flex-col text-slate-900 antialiased">
+        <AnimatedBackground />
         <Navbar />
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7">{children}</main>
         <Footer />
