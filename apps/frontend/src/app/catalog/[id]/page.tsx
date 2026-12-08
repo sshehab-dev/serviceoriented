@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { AddToCartButton } from '@/components/AddToCartButton';
+import { PriceDisplay } from '@/components/PriceDisplay';
 import {
   API_GATEWAY_INTERNAL_URL,
   FALLBACK_PRODUCTS,
@@ -124,12 +125,12 @@ export default async function ProductDetailPage({
 
             <div className="flex flex-wrap items-baseline gap-3 border-y border-slate-100 py-4">
               <span className="text-4xl font-black tracking-tight text-slate-900">
-                ${product.price.toLocaleString()}
+                <PriceDisplay amountUsd={product.price} />
               </span>
               {discountPct > 0 && (
                 <>
                   <span className="text-sm text-slate-400 line-through">
-                    ${visual.listPrice.toLocaleString()}
+                    <PriceDisplay amountUsd={visual.listPrice} />
                   </span>
                   <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                     Save {discountPct}%

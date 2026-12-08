@@ -1,0 +1,335 @@
+'use client';
+
+import { Headphones, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { getAuthToken, getAuthUser } from '@/lib/client-auth';
+import { API_GATEWAY_URL } from '@/lib/config';
+import { useStoreLocation } from '@/lib/location';
+
+interface ChatMessage {
+  id: string;
+  sender: 'agent' | 'user';
+  text: string;
+  time: string;
+  actionHref?: string;
+  actionLabel?: string;
+}
+
+function nowTime() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+export function SupportChatWidget() {
+  const location = useStoreLocation();
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [typing, setTyping] = useState(false);
+  const [unread, setUnread] = useState(1);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 'welcome',
+      sender: 'agent',
+      text: 'Hello! Welcome to SHEHAB STORE Customer Care. How can we help you today?',
+      time: nowTime(),
+    },
+  ]);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, typing, open]);
+
+  const pushAgentReply = (
+    text: string,
+    actionHref?: string,
+    actionLabel?: string,
+  ) => {
+    setTyping(true);
+    setTimeout(() => {
+      setTyping(false);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-${Math.random()}`,
+          sender: 'agent',
+          text,
+          time: nowTime(),
+          actionHref,
+          actionLabel,
+        },
+      ]);
+    }, 450);
+  };
+
+  const handleQuickAction = async (topic: string) => {
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${Date.now()}`, sender: 'user', text: topic, time: nowTime() },
+    ]);
+
+    if (topic === 'Check my latest order') {
+      const token = getAuthToken();
+      if (!token) {
+        pushAgentReply(
+          'Please sign in first so I can look up your latest order status.',
+          '/login',
+          'Sign In Now',
+        );
+        return;
+      }
+
+      setTyping(true);
+      try {
+        const res = await fetch(`${API_GATEWAY_URL}/orders`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const body = await res.json();
+        const latest = body?.data?.[0];
+        setTyping(false);
+        if (!latest) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `a-${Date.now()}`,
+              sender: 'agent',
+              text: 'You have no active orders yet. Browse our catalog to place your first order!',
+              time: nowTime(),
+              actionHref: '/catalog',
+              actionLabel: 'Browse Catalog',
+            },
+          ]);
+          return;
+        }
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            sender: 'agent',
+            text: `Your latest order ${latest.orderNumber} is currently ${latest.status} (Shipping to: ${latest.shippingAddress}).`,
+            time: nowTime(),
+            actionHref: `/track?orderId=${latest._id}`,
+            actionLabel: 'Open Live Tracker',
+          },
+        ]);
+      } catch {
+        setTyping(false);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            sender: 'agent',
+            text: 'You can view all order details directly on your Orders page.',
+            time: nowTime(),
+            actionHref: '/orders',
+            actionLabel: 'View Orders',
+          },
+        ]);
+      }
+      return;
+    }
+
+    if (topic === 'Egypt & US shipping') {
+      pushAgentReply(
+        `You are currently browsing in ${location.flag} ${location.name} (${location.currency}). We offer complimentary next-day express shipping across Cairo, Giza, Alexandria, and all US states.`,
+      );
+      return;
+    }
+
+    if (topic === 'Warranty & returns') {
+      pushAgentReply(
+        'Every device from SHEHAB STORE includes a 2-year official warranty and 30-day hassle-free returns.',
+      );
+      return;
+    }
+  };
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = input.trim();
+    if (!text) return;
+
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${Date.now()}`, sender: 'user', text, time: nowTime() },
+    ]);
+    setInput('');
+
+    const lower = text.toLowerCase();
+    const user = getAuthUser();
+
+    if (lower.includes('order') || lower.includes('track') || lower.includes('طلب') || lower.includes('شحن')) {
+      pushAgentReply(
+        'You can check live courier updates anytime from your Track Order page, or click "Check my latest order" above!',
+        '/track',
+        'Track Shipment',
+      );
+      return;
+    }
+
+    if (lower.includes('price') || lower.includes('egp') || lower.includes('جنيه') || lower.includes('سعر')) {
+      pushAgentReply(
+        'Prices automatically switch between EGP (ج.م) in Egypt and USD ($) in the United States based on your GPS or selected country in the top bar.',
+      );
+      return;
+    }
+
+    if (lower.includes('cancel') || lower.includes('refund') || lower.includes('الغاء')) {
+      pushAgentReply(
+        'Orders that have not shipped yet can be cancelled directly from Track Order for an instant refund. Our Customer Service team is also reviewing requests.',
+        user?.role === 'customer_service' || user?.role === 'admin' ? '/support' : '/track',
+        user?.role === 'customer_service' || user?.role === 'admin'
+          ? 'Open Support Desk'
+          : 'Manage Order',
+      );
+      return;
+    }
+
+    pushAgentReply(
+      'Thank you for reaching out! A SHEHAB STORE customer service specialist has received your note. You can also reach us anytime at support@shehabstore.com.',
+    );
+  };
+
+  return (
+    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+      {open && (
+        <div className="mb-3 flex h-[430px] w-[330px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:w-[365px]">
+          {/* Widget Header */}
+          <div className="flex items-center justify-between bg-slate-950 px-4 py-3.5 text-white">
+            <div className="flex items-center gap-2.5">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                <Headphones className="h-4 w-4" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-slate-950 bg-emerald-400" />
+              </span>
+              <div className="leading-tight">
+                <div className="text-xs font-black tracking-wide">
+                  Customer Service
+                </div>
+                <div className="flex items-center gap-1 text-[10px] text-emerald-300">
+                  <Sparkles className="h-2.5 w-2.5" />
+                  <span>Online • {location.flag} {location.name}</span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              aria-label="Close customer service chat"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Quick Topic Chips */}
+          <div className="flex flex-wrap gap-1.5 border-b border-slate-100 bg-slate-50 px-3 py-2">
+            {[
+              'Check my latest order',
+              'Egypt & US shipping',
+              'Warranty & returns',
+            ].map((topic) => (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => handleQuickAction(topic)}
+                className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700"
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+
+          {/* Messages */}
+          <div
+            ref={scrollRef}
+            className="flex-1 space-y-3 overflow-y-auto bg-slate-50/50 p-3.5 text-xs"
+          >
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${
+                  msg.sender === 'user' ? 'items-end' : 'items-start'
+                }`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed shadow-sm ${
+                    msg.sender === 'user'
+                      ? 'rounded-br-sm bg-slate-900 text-white'
+                      : 'rounded-bl-sm border border-slate-200 bg-white text-slate-800'
+                  }`}
+                >
+                  <p>{msg.text}</p>
+                  {msg.actionHref && msg.actionLabel && (
+                    <Link
+                      href={msg.actionHref}
+                      onClick={() => setOpen(false)}
+                      className="mt-2 inline-block rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
+                    >
+                      {msg.actionLabel} →
+                    </Link>
+                  )}
+                </div>
+                <span className="mt-1 px-1 text-[10px] text-slate-400">
+                  {msg.time}
+                </span>
+              </div>
+            ))}
+
+            {typing && (
+              <div className="flex items-start">
+                <div className="rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-400">
+                  Support specialist is typing...
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Input Bar */}
+          <form
+            onSubmit={handleSend}
+            className="flex items-center gap-2 border-t border-slate-200 bg-white p-3"
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask customer service..."
+              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Send message"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700"
+            >
+              <Send className="h-3.5 w-3.5" />
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Floating Right-Side Toggle Button */}
+      <button
+        type="button"
+        onClick={() => {
+          setOpen((o) => !o);
+          setUnread(0);
+        }}
+        className="group relative flex items-center gap-2.5 rounded-full bg-slate-950 px-4 py-3 text-xs font-bold text-white shadow-2xl ring-2 ring-emerald-500/40 transition hover:scale-105 hover:bg-emerald-700"
+      >
+        <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white">
+          <MessageCircle className="h-3.5 w-3.5" />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-ping rounded-full bg-emerald-300" />
+        </span>
+        <span>Customer Service</span>
+        {unread > 0 && !open && (
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white">
+            {unread}
+          </span>
+        )}
+      </button>
+    </div>
+  );
+}

@@ -265,6 +265,9 @@ export function Navbar() {
               <MapPin className="h-3.5 w-3.5 text-emerald-600" />
               <span className="text-sm leading-none">{location.flag}</span>
               <span className="hidden sm:inline">{location.name}</span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                {location.currency}
+              </span>
               <ChevronDown className="h-3 w-3 text-slate-400" />
             </button>
 
@@ -306,7 +309,7 @@ export function Navbar() {
                         : 'border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    🇪🇬 Egypt
+                    🇪🇬 Egypt (ج.م)
                   </button>
                   <button
                     type="button"
@@ -317,7 +320,7 @@ export function Navbar() {
                         : 'border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    🇺🇸 United States
+                    🇺🇸 USA ($)
                   </button>
                 </div>
               </div>

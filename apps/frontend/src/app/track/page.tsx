@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation';
 import { io, Socket } from 'socket.io-client';
 import { getAuthToken } from '@/lib/client-auth';
 import { API_GATEWAY_URL, getProductVisual, WS_URL } from '@/lib/config';
+import { formatStorePrice, useStoreLocation } from '@/lib/location';
 
 interface OrderItem {
   sku: string;
@@ -44,6 +45,7 @@ interface LiveEvent {
 const STEPS = ['PENDING', 'CONFIRMED', 'PACKING', 'SHIPPED', 'DELIVERED'];
 
 function TrackContent() {
+  const location = useStoreLocation();
   const searchParams = useSearchParams();
   const initialOrderId = searchParams.get('orderId') || '';
 
@@ -235,7 +237,7 @@ function TrackContent() {
             {orders.length === 0 && <option value="">No orders found</option>}
             {orders.map((o) => (
               <option key={o._id} value={o._id}>
-                {o.orderNumber} — {o.status} (${o.totalAmount.toFixed(2)})
+                {o.orderNumber} — {o.status} ({formatStorePrice(o.totalAmount, location.code, true)})
               </option>
             ))}
           </select>
@@ -366,7 +368,7 @@ function TrackContent() {
                             {item.name}
                           </div>
                           <div className="text-slate-500">
-                            Qty {item.quantity} • ${item.unitPrice.toFixed(2)}
+                            Qty {item.quantity} • {formatStorePrice(item.unitPrice, location.code, true)}
                           </div>
                         </div>
                       </div>

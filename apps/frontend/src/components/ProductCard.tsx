@@ -1,6 +1,7 @@
 import { ShieldCheck, Star, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { AddToCartButton } from '@/components/AddToCartButton';
+import { PriceDisplay } from '@/components/PriceDisplay';
 import { getProductVisual, ProductItem } from '@/lib/config';
 
 export function ProductCard({ product }: { product: ProductItem }) {
@@ -61,11 +62,11 @@ export function ProductCard({ product }: { product: ProductItem }) {
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-black tracking-tight text-slate-900">
-                  ${product.price.toLocaleString()}
+                  <PriceDisplay amountUsd={product.price} />
                 </span>
                 {discountPct > 0 && (
                   <span className="text-xs text-slate-400 line-through">
-                    ${visual.listPrice.toLocaleString()}
+                    <PriceDisplay amountUsd={visual.listPrice} />
                   </span>
                 )}
               </div>

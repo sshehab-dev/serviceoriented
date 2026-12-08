@@ -17,6 +17,7 @@ import { API_GATEWAY_URL, getProductVisual } from '@/lib/config';
 import {
   COUNTRY_PRESETS,
   detectCountryViaGPS,
+  formatStorePrice,
   inferInitialLocation,
   StoreLocation,
 } from '@/lib/location';
@@ -193,7 +194,7 @@ export default function CheckoutPage() {
                           In Stock • Express Dispatch
                         </div>
                         <div className="mt-1 text-[11px] text-slate-500">
-                          ${item.price}.00 each
+                          {formatStorePrice(item.price, location.code, true)} each
                         </div>
 
                         <div className="mt-3 flex items-center gap-3">
@@ -230,7 +231,7 @@ export default function CheckoutPage() {
 
                     <div className="text-right">
                       <div className="text-lg font-black text-slate-900">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        {formatStorePrice(item.price * item.quantity, location.code, true)}
                       </div>
                     </div>
                   </div>
@@ -274,7 +275,7 @@ export default function CheckoutPage() {
               <div className="space-y-2 border-t border-slate-100 pt-3 text-sm">
                 <div className="flex justify-between text-slate-600">
                   <span>Items ({totalCount})</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>{formatStorePrice(total, location.code, true)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Express Shipping ({location.code})</span>
@@ -282,7 +283,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between border-t border-slate-100 pt-2.5 text-lg font-black text-slate-900">
                   <span>Order Total</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>{formatStorePrice(total, location.code, true)}</span>
                 </div>
               </div>
 

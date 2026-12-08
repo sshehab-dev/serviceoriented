@@ -1,10 +1,15 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 export type CountryCode = 'EG' | 'US';
+
+export const USD_TO_EGP_RATE = 50;
 
 export interface StoreLocation {
   code: CountryCode;
   name: 'Egypt' | 'United States';
+  currency: 'EGP' | 'USD';
   flag: string;
   cityHint: string;
   defaultAddress: string;
@@ -19,6 +24,7 @@ export const COUNTRY_PRESETS: Record<
   EG: {
     code: 'EG',
     name: 'Egypt',
+    currency: 'EGP',
     flag: '🇪🇬',
     cityHint: 'Cairo, Egypt',
     defaultAddress: '14 Nile Corniche, Maadi, Cairo, Egypt',
@@ -26,6 +32,7 @@ export const COUNTRY_PRESETS: Record<
   US: {
     code: 'US',
     name: 'United States',
+    currency: 'USD',
     flag: '🇺🇸',
     cityHint: 'New York, United States',
     defaultAddress: '350 Fifth Avenue, Suite 2100, New York, NY, United States',
@@ -34,14 +41,36 @@ export const COUNTRY_PRESETS: Record<
 
 const STORAGE_KEY = 'shehab_store_location';
 
+export function formatStorePrice(
+  usdAmount: number,
+  countryCode: CountryCode,
+  showDecimals = false,
+): string {
+  if (countryCode === 'EG') {
+    const egp = Math.round(usdAmount * USD_TO_EGP_RATE);
+    return `${egp.toLocaleString('en-US')} ج.م`;
+  }
+  return showDecimals
+    ? `$${usdAmount.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`
+    : `$${usdAmount.toLocaleString('en-US')}`;
+}
+
 export function inferInitialLocation(): StoreLocation {
   if (typeof window !== 'undefined') {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as StoreLocation;
+        const parsed = JSON.parse(saved) as Partial<StoreLocation>;
         if (parsed?.code === 'EG' || parsed?.code === 'US') {
-          return parsed;
+          return {
+            ...COUNTRY_PRESETS[parsed.code],
+            ...parsed,
+            currency: parsed.code === 'EG' ? 'EGP' : 'USD',
+            source: parsed.source || 'manual',
+          } as StoreLocation;
         }
       }
     } catch {
@@ -60,6 +89,22 @@ export function inferInitialLocation(): StoreLocation {
   return { ...COUNTRY_PRESETS.EG, source: 'timezone' };
 }
 
+export function useStoreLocation(): StoreLocation {
+  const [location, setLocation] = useState<StoreLocation>({
+    ...COUNTRY_PRESETS.US,
+    source: 'timezone',
+  });
+
+  useEffect(() => {
+    setLocation(inferInitialLocation());
+    const sync = () => setLocation(inferInitialLocation());
+    window.addEventListener('shehab-location-changed', sync);
+    return () => window.removeEventListener('shehab-location-changed', sync);
+  }, []);
+
+  return location;
+}
+
 export function saveStoreLocation(loc: StoreLocation) {
   if (typeof window === 'undefined') return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(loc));
@@ -67,11 +112,9 @@ export function saveStoreLocation(loc: StoreLocation) {
 }
 
 function classifyByCoordinates(lat: number, lng: number): CountryCode | null {
-  // Egypt geographic bounding box
   if (lat >= 21.5 && lat <= 32.0 && lng >= 24.5 && lng <= 37.5) {
     return 'EG';
   }
-  // Continental US, Alaska, and Hawaii bounds
   const inMainlandUS = lat >= 24.0 && lat <= 50.0 && lng >= -125.5 && lng <= -66.5;
   const inAlaska = lat >= 51.0 && lat <= 72.0 && lng >= -170.0 && lng <= -129.0;
   const inHawaii = lat >= 18.5 && lat <= 22.5 && lng >= -161.0 && lng <= -154.0;

@@ -1,6 +1,7 @@
 import { PackageCheck, Radio } from 'lucide-react';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
+import { PriceDisplay } from '@/components/PriceDisplay';
 import { API_GATEWAY_INTERNAL_URL, getProductVisual } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
@@ -117,7 +118,7 @@ export default async function OrdersPage() {
                       Total
                     </div>
                     <div className="font-bold text-slate-900">
-                      ${order.totalAmount.toFixed(2)}
+                      <PriceDisplay amountUsd={order.totalAmount} decimals />
                     </div>
                   </div>
                   <div className="hidden sm:block">
@@ -177,7 +178,8 @@ export default async function OrdersPage() {
                             {item.name}
                           </Link>
                           <div className="text-xs text-slate-500">
-                            Qty: {item.quantity} • ${item.unitPrice.toFixed(2)} each
+                            Qty: {item.quantity} •{' '}
+                            <PriceDisplay amountUsd={item.unitPrice} decimals /> each
                           </div>
                         </div>
                       </div>

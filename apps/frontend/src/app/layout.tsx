@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { AnimatedBackground } from '@/components/AnimatedBackground';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
+import { SupportChatWidget } from '@/components/SupportChatWidget';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({
         <Navbar />
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7">{children}</main>
         <Footer />
+        <SupportChatWidget />
       </body>
     </html>
   );
