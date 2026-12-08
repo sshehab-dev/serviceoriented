@@ -1,8 +1,8 @@
 {
-  "name": "novacart-cs425-soa",
+  "name": "shehab-store-soa",
   "version": "1.0.0",
   "private": true,
-  "description": "CS425 Service-Oriented Architecture E-Commerce & Live Order Tracking Platform (NovaCart)",
+  "description": "SHEHAB STORE — CS425 Service-Oriented Architecture E-Commerce & Live Order Tracking Platform",
   "scripts": {
     "install:all": "node scripts/install-all.mjs",
     "build:all": "node scripts/build-all.mjs",

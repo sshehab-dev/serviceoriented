@@ -1,5 +1,5 @@
 {
-  "name": "@novacart/auth-service",
+  "name": "@shehab-store/auth-service",
   "version": "1.0.0",
   "private": true,
   "scripts": {

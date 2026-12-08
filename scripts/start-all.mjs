@@ -46,7 +46,7 @@ for (const proc of processes) {
 }
 
 const shutdown = () => {
-  console.log('\nStopping all NovaCart services...');
+  console.log('\nStopping all SHEHAB STORE services...');
   for (const child of children) {
     child.kill();
   }

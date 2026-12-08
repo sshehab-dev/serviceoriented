@@ -1,6 +1,6 @@
-# NovaCart SOA — Individual Student Documentation (CS425 Service-Oriented System)
+# SHEHAB STORE — Individual Student Documentation (CS425 Service-Oriented System)
 
-> **System Name:** NovaCart (E-Commerce & Live Order Tracking Platform)  
+> **System Name:** SHEHAB STORE (E-Commerce & Live Order Tracking Platform)  
 > **Real-Time Method:** WebSockets (`Socket.IO` via `@nestjs/websockets`)  
 > **Student Services:** `orders-service` (Port 3002) & `notifications-service` (Port 3003)  
 > **Teammate Integration Service:** `inventory-service` (Port 3004)  
@@ -91,7 +91,7 @@ All HTTP responses from `orders-service` and `notifications-service` pass throug
     "_id": "67507a1b2f4e9c0012ab3456",
     "orderNumber": "NC-823412-419",
     "userId": "675079802f4e9c0012ab3001",
-    "customerEmail": "customer@novacart.dev",
+    "customerEmail": "shehab.customer@gmail.com",
     "items": [
       {
         "sku": "NC-LAPTOP-01",

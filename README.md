@@ -1,6 +1,20 @@
-# NovaCart SOA — CS425 Service-Oriented System
+# SHEHAB STORE — Service-Oriented E-Commerce Platform
 
-Complete Service-Oriented Architecture (SOA) E-Commerce & Live Order Tracking platform built for **CS425: Service-Oriented Computing**.
+Complete Service-Oriented Architecture (SOA) E-Commerce & Live Order Tracking platform (**SHEHAB STORE**) built for **CS425: Service-Oriented Computing**.
+
+## Live Deployment
+
+- **Storefront (Vercel):** https://serviceoriented.vercel.app
+- **API Gateway (Railway):** https://novacart-api-gateway-production-5080148a.up.railway.app
+
+## Features
+
+- **Modern Animated Storefront (`SHEHAB STORE`):** Interactive Aurora + Canvas particle backdrop, clean commercial catalog, GPS-based country detection (**Egypt 🇪🇬** / **United States 🇺🇸**) with automatic **EGP (ج.م) / USD ($)** currency conversion, and a floating **Customer Service** chat widget.
+- **Role-Based Dashboards:**
+  - **Customer:** Shop, checkout, view order history, and track deliveries live.
+  - **Admin (`/admin`):** Add/remove products, manage stock, create users, and assign roles & granular permissions.
+  - **Delivery (`/delivery`):** Courier dispatch queue and milestone updates.
+  - **Customer Service (`/support`):** Order resolution, confirmation, customer notes, and refunds.
 
 ## System Components
 
@@ -8,7 +22,7 @@ Complete Service-Oriented Architecture (SOA) E-Commerce & Live Order Tracking pl
 | :--- | :--- | :--- | :--- |
 | `apps/frontend` | `3100` | — | Next.js 15 App Router (SSG `/about`, ISR `/catalog`, SSR `/orders`, CSR + WS `/track`) |
 | `services/api-gateway` | `3000` | — | Shared API Gateway (`/api/*` proxy + `/api/health`) |
-| `services/auth-service` | `3001` | `novacart_auth` | Shared JWT Auth & RBAC service |
+| `services/auth-service` | `3001` | `novacart_auth` | Shared JWT Auth, RBAC & Granular Permissions service |
 | `services/orders-service` | `3002` | `novacart_orders` | **Student Service 1** — Order orchestration + Teammate Inventory integration |
 | `services/notifications-service` | `3003` | `novacart_notifications` | **Student Service 2** — Persistent alerts + **WebSockets** (`Socket.IO`) |
 | `services/inventory-service` | `3004` | `novacart_inventory` | Teammate integration service (Catalog + stock reserve/release) |
@@ -26,7 +40,13 @@ npm run build:all
 npm run start:memory
 ```
 
-Then open **http://localhost:3100** (Demo login: `customer@novacart.dev` / `Customer123!` or `admin@novacart.dev` / `Admin123!`).
+Then open **http://localhost:3100**.
+
+Demo accounts:
+- **Customer:** `shehab.customer@gmail.com` / `Customer123!`
+- **Admin:** `shehab.admin@outlook.com` / `Admin123!`
+- **Delivery:** `shehab.delivery@yahoo.com` / `Delivery123!`
+- **Customer Service:** `shehab.support@hotmail.com` / `Support123!`
 
 ## Automated E2E Verification
 
@@ -35,6 +55,6 @@ With the stack running (`npm run start:memory` or `docker compose up`):
 npm run verify:e2e
 ```
 
-## Full Individual Student Documentation
+## Full Documentation
 
 See [docs/DOCUMENTATION.md](./docs/DOCUMENTATION.md) for all 10 required CS425 documentation sections (architecture diagram, endpoints, schemas, WebSocket flow, Next.js rendering matrix, NestJS building blocks table, integration details, deployment guide, and testing steps).
