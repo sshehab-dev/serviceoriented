@@ -276,7 +276,7 @@ Because **Vercel Serverless Functions** do not support long-lived stateful WebSo
 ### Online Service URLs
 | Component | Platform | Online URL |
 | :--- | :--- | :--- |
-| Frontend (Next.js) | Vercel | `https://serviceoriented.vercel.app` |
+| Frontend (Next.js) | Vercel | `https://shehabstore.vercel.app` |
 | API Gateway | Railway | `https://novacart-api-gateway-production-5080148a.up.railway.app` |
 | Auth Service | Railway | `https://novacart-auth-service-production.up.railway.app` |
 | Orders Service | Railway | `https://novacart-orders-service-production.up.railway.app` |
