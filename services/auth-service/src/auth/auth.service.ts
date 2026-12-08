@@ -58,28 +58,40 @@ export class AuthService implements OnModuleInit {
       role: UserRole;
     }> = [
       {
+        fullName: 'Shehab Customer',
+        email: 'shehab.customer@gmail.com',
+        password: 'Customer123!',
+        role: 'customer',
+      },
+      {
+        fullName: 'Store Administrator',
+        email: 'shehab.admin@outlook.com',
+        password: 'Admin123!',
+        role: 'admin',
+      },
+      {
+        fullName: 'Express Delivery Driver',
+        email: 'shehab.delivery@yahoo.com',
+        password: 'Delivery123!',
+        role: 'delivery',
+      },
+      {
+        fullName: 'Customer Care Specialist',
+        email: 'shehab.support@hotmail.com',
+        password: 'Support123!',
+        role: 'customer_service',
+      },
+      {
         fullName: 'Demo Customer',
         email: 'customer@novacart.dev',
         password: 'Customer123!',
         role: 'customer',
       },
       {
-        fullName: 'Store Administrator',
+        fullName: 'Operations Admin',
         email: 'admin@novacart.dev',
         password: 'Admin123!',
         role: 'admin',
-      },
-      {
-        fullName: 'Express Delivery Driver',
-        email: 'delivery@novacart.dev',
-        password: 'Delivery123!',
-        role: 'delivery',
-      },
-      {
-        fullName: 'Customer Care Specialist',
-        email: 'support@novacart.dev',
-        password: 'Support123!',
-        role: 'customer_service',
       },
     ];
 

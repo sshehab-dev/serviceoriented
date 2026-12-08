@@ -19,7 +19,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('customer@novacart.dev');
+  const [email, setEmail] = useState('shehab.customer@gmail.com');
   const [password, setPassword] = useState('Customer123!');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -65,25 +65,29 @@ export default function LoginPage() {
   const demoAccounts = [
     {
       label: 'Customer',
-      email: 'customer@novacart.dev',
+      hint: '@gmail.com',
+      email: 'shehab.customer@gmail.com',
       pass: 'Customer123!',
       icon: User,
     },
     {
       label: 'Admin',
-      email: 'admin@novacart.dev',
+      hint: '@outlook.com',
+      email: 'shehab.admin@outlook.com',
       pass: 'Admin123!',
       icon: Shield,
     },
     {
       label: 'Delivery',
-      email: 'delivery@novacart.dev',
+      hint: '@yahoo.com',
+      email: 'shehab.delivery@yahoo.com',
       pass: 'Delivery123!',
       icon: Truck,
     },
     {
       label: 'Customer Service',
-      email: 'support@novacart.dev',
+      hint: '@hotmail.com',
+      email: 'shehab.support@hotmail.com',
       pass: 'Support123!',
       icon: Headphones,
     },
@@ -101,12 +105,12 @@ export default function LoginPage() {
           </span>
           <span>SHEHAB STORE</span>
         </Link>
-        <p className="mt-1 text-xs text-slate-500">
-          Sign in to shop, track deliveries, or access your staff workspace
+        <p className="mt-1 text-xs text-slate-600">
+          Sign in with Gmail, Yahoo, Outlook, or Hotmail
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-7 shadow-lg backdrop-blur">
+      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-7 shadow-lg backdrop-blur-md">
         <h1 className="mb-4 text-xl font-black text-slate-900">
           {mode === 'login' ? 'Welcome back' : 'Create your account'}
         </h1>
@@ -154,6 +158,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@gmail.com / @yahoo.com / @outlook.com"
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/15"
             />
           </div>
@@ -208,10 +213,15 @@ export default function LoginPage() {
                   setEmail(acc.email);
                   setPassword(acc.pass);
                 }}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 transition hover:border-emerald-400 hover:bg-emerald-50"
+                className="flex flex-col items-start rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left transition hover:border-emerald-400 hover:bg-emerald-50"
               >
-                <acc.icon className="h-3.5 w-3.5 text-emerald-700" />
-                <span>{acc.label}</span>
+                <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                  <acc.icon className="h-3.5 w-3.5 text-emerald-700" />
+                  <span>{acc.label}</span>
+                </span>
+                <span className="mt-0.5 text-[10px] font-medium text-slate-500">
+                  {acc.hint}
+                </span>
               </button>
             ))}
           </div>
